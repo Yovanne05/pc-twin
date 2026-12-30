@@ -4,7 +4,9 @@ Le jumeau 3D de ton PC : chaque pièce, ses mesures en direct, et les problèmes
 
 ## Prérequis
 
-Windows 11, [.NET SDK 10](https://dotnet.microsoft.com/download), Node 24, pnpm, et le pilote [PawnIO](https://pawnio.eu) pour lire tous les capteurs.
+**Pour utiliser l'app** : Windows 11, l'installateur `PcTwin-Setup` de la dernière release, et le pilote [PawnIO](https://pawnio.eu) pour lire tous les capteurs.
+
+**Pour développer** : Windows 11, [.NET SDK 10](https://dotnet.microsoft.com/download), Node 24, pnpm, et le pilote [PawnIO](https://pawnio.eu) pour lire tous les capteurs.
 
 ## Vérifier les capteurs (à faire en premier)
 
@@ -49,6 +51,14 @@ pnpm --dir web check    # lint, types, tests, build
 
 Dans l'app : **Réglages**, puis **Historique des mesures**. Windows demande une autorisation, et le service enregistre ensuite dès l'allumage du PC. Les données restent dans `C:\ProgramData\PcTwin\history.db`.
 
+## Créer l'installateur
+
+Avec [Inno Setup 6](https://jrsoftware.org/isinfo.php) :
+
+```powershell
+.\scripts\build-installer.ps1     # artifacts\PcTwin-Setup-<version>.exe
+```
+
 ## Livrer une version
 
 On développe sur `dev`. `main` contient ce qui est livré : chaque fusion dans `main` publie une release GitHub.
@@ -62,7 +72,7 @@ gh pr checks --watch
 gh pr merge --merge     # jamais --squash : dev et main divergeraient
 ```
 
-La release contient un zip avec `app/` et `service/`, sans .NET à installer.
+La release contient l'installateur, testé sur une machine GitHub avant d'être publié. Rien d'autre à installer que PawnIO.
 
 **Correctif urgent** : créer `fix/…` depuis `main`, monter la version, pull request vers `main`, puis ramener le correctif dans `dev` :
 
@@ -70,7 +80,7 @@ La release contient un zip avec `app/` et `service/`, sans .NET à installer.
 git switch dev; git pull; git fetch; git merge origin/main; git push
 ```
 
-**Revenir en arrière** : reprendre le zip de la release précédente.
+**Revenir en arrière** : désinstaller, puis réinstaller la release précédente. L'historique est gardé si on répond « Non » à la question de la désinstallation.
 
 ## Comprendre le code
 

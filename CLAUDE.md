@@ -18,6 +18,7 @@ dotnet test PcTwin.slnx
 dotnet format PcTwin.slnx
 pnpm --dir web check                                # lint, types, tests, build
 dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
+.\scripts\build-installer.ps1                       # installateur (Inno Setup 6)
 ```
 
 ## Conventions

@@ -20,6 +20,7 @@ flowchart LR
 | `web/src/features/hardware` | lecture du message, listes et détails | `shared` |
 | `web/src/features/scene` | la 3D | types de `hardware` |
 | `web/src/features/settings` | écran des réglages | `shared` |
+| `installer`, `scripts` | création et test de l'installateur | |
 
 `Contracts` et `Core` ne connaissent ni Windows ni aucune bibliothèque : ils se testent partout.
 

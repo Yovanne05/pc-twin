@@ -14,7 +14,7 @@ jobs:
   release:
     needs: ci
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: write # creates the tag and the release
     steps:
@@ -31,25 +31,18 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - name: Build the web interface
-        working-directory: web
-        shell: bash
-        run: pnpm install --frozen-lockfile && pnpm build
-      - name: Publish the app and the service
-        shell: bash
-        run: |
-          dotnet publish src/PcTwin.App --configuration Release --runtime win-x64 --self-contained --output publish/app
-          dotnet publish src/PcTwin.Service --configuration Release --runtime win-x64 --self-contained --output publish/service
-          test -f publish/app/wwwroot/index.html
-          ./publish/service/PcTwin.Service.exe probe
+      - name: Build the installer
+        shell: pwsh
+        run: ./scripts/build-installer.ps1
+      - name: Install, check and remove PC Twin
+        shell: pwsh
+        run: ./scripts/test-installer.ps1
       - name: Create the GitHub release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           previous=$(git describe --tags --abbrev=0 2>/dev/null || true)
           git log --no-merges --format='- %s (%h)' "${previous:+$previous..}HEAD" > notes.md
-          archive="pc-twin-$tag-win-x64.zip"
-          (cd publish && 7z a -tzip "../$archive" app service)
-          gh release create "$tag" "$archive" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+          gh release create "v$version" "artifacts/PcTwin-Setup-$version.exe" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md

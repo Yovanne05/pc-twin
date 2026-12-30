@@ -17,7 +17,7 @@ if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) 
 }
 
 if (Get-Process PcTwin.App, PcTwin.Service -ErrorAction SilentlyContinue) {
-    Write-Host "PC Twin tourne déjà : ferme la fenêtre et le service, puis relance." -ForegroundColor Red
+    Write-Host "PC Twin tourne déjà : ferme la fenêtre, puis relance. Si la version installée est sur ce PC, arrête son service : Stop-Service 'PcTwin Sensors' (en administrateur)." -ForegroundColor Red
     exit 1
 }
 
