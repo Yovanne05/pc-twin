@@ -1,5 +1,5 @@
 using System.Globalization;
-using PcTwin.Contracts.Hardware;
+using PcTwin.Core.Hardware;
 
 namespace PcTwin.Service.Probe;
 

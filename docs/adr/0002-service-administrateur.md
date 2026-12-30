@@ -1,6 +1,6 @@
 # ADR-0002 : isolement du service administrateur
 
-Statut : accepté · 2026-12-30
+Statut : accepté · 2026-12-30 · complété par l'ADR-0005 (réglages) et l'ADR-0007 (mises à jour)
 
 ## Contexte
 

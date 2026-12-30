@@ -12,25 +12,31 @@ Les ADR de ce dépôt (`docs/adr/`) priment sur ces standards.
 ## Commandes
 
 ```bash
+.\start.ps1                                         # compile et lance tout (PowerShell)
 dotnet build PcTwin.slnx
 dotnet test PcTwin.slnx
 dotnet format PcTwin.slnx
 pnpm --dir web check                                # lint, types, tests, build
 dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
+.\scripts\build-installer.ps1                       # installateur (Inno Setup 6)
 ```
 
 ## Conventions
 
 - Code et commits en anglais, Conventional Commits. Docs et textes affichés en français.
 - JSON : champs en camelCase, enums en UPPER_SNAKE_CASE, champs inconnus refusés.
-- Changer `TwinState` = changer le C#, `twinState.schema.ts` et `tests/fixtures/twin-state.json` ensemble.
+- Changer un message (`TwinState`, `SettingsState`, `UpdateState`) = changer le C#, le `*.dto.ts` et le JSON de `tests/fixtures/` ensemble.
 - Une règle d'analyse renvoie un code et des valeurs ; le texte affiché vit dans `web/`.
+- Une feature garde le même nom de dossier dans chaque projet, le web et les tests (ADR-0006).
 - Travailler sur `dev`. `main` = versions livrées, seulement par pull request (ADR-0003, étapes dans `README.md`).
 
 ## Interdits
 
 - Ne pas pousser ni commiter directement sur `main`.
 - Ne pas donner de droits administrateur à `PcTwin.App`.
-- Ne pas ajouter d'entrée au service sans suivre l'ADR-0002.
+- Ne pas ajouter d'entrée au service sans suivre l'ADR-0002 et l'ADR-0005.
+- Ne pas ajouter de paramètre à la commande `update`, ni utiliser le réseau dans le service (ADR-0007).
+- Ne pas écrire dans `C:\ProgramData\PcTwin` depuis `PcTwin.App`.
+- Ne pas modifier une migration SQLite déjà livrée : en ajouter une dans `HistoryDatabase`.
 - Ne pas dessiner la 3D en continu : `requestRender()` seulement quand quelque chose change.
-- Pas de package dans `Contracts` ni `Core`.
+- Pas de package dans `Core`.

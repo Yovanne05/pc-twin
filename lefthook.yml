@@ -4,7 +4,7 @@ pre-commit:
   jobs:
     - name: web-lint
       root: web/
-      glob: '*.{ts,vue,css,json,html}'
+      glob: '*.{ts,tsx,css,json,html}'
       run: pnpm lint
     - name: dotnet-format
       glob: '*.cs'

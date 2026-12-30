@@ -1,12 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/PcTwin.App/PcTwin.App.csproj" />
-    <Project Path="src/PcTwin.Contracts/PcTwin.Contracts.csproj" />
     <Project Path="src/PcTwin.Core/PcTwin.Core.csproj" />
     <Project Path="src/PcTwin.Service/PcTwin.Service.csproj" />
+    <Project Path="src/PcTwin.Infrastructure/PcTwin.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/PcTwin.Core.Tests/PcTwin.Core.Tests.csproj" />
+    <Project Path="tests/PcTwin.Unit.Tests/PcTwin.Unit.Tests.csproj" />
     <Project Path="tests/PcTwin.Integration.Tests/PcTwin.Integration.Tests.csproj" />
   </Folder>
 </Solution>

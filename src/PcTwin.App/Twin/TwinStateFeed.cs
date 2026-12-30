@@ -2,10 +2,10 @@ using System.IO;
 using System.IO.Pipes;
 using System.Runtime.CompilerServices;
 using System.Security.Principal;
-using PcTwin.Contracts.Hardware;
-using PcTwin.Contracts.Transport;
 using PcTwin.Core.Diagnostics;
+using PcTwin.Core.Hardware;
 using PcTwin.Core.Twin;
+using PcTwin.Infrastructure.Transport;
 
 namespace PcTwin.App.Twin;
 

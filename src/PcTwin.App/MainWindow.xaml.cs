@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
-using PcTwin.App.Twin;
 using PcTwin.App.Web;
 
 namespace PcTwin.App;
@@ -10,12 +9,12 @@ namespace PcTwin.App;
 [SuppressMessage("Design", "CA1001", Justification = "WPF never disposes a window: OnClosed disposes the field.")]
 public partial class MainWindow : Window
 {
-    private readonly TwinStateFeed _feed;
+    private readonly PageSession _session;
     private readonly CancellationTokenSource _closing = new();
 
-    internal MainWindow(TwinStateFeed feed)
+    internal MainWindow(PageSession session)
     {
-        _feed = feed;
+        _session = session;
         InitializeComponent();
         Loaded += OnLoaded;
         Closed += OnClosed;
@@ -26,10 +25,7 @@ public partial class MainWindow : Window
         try
         {
             var page = await TwinPage.OpenAsync(WebView);
-            await foreach (var state in _feed.ReadAllAsync(_closing.Token))
-            {
-                page.Show(state);
-            }
+            await _session.RunAsync(page, _closing.Token);
         }
         catch (OperationCanceledException)
         {

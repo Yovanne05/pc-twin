@@ -1,0 +1,71 @@
+using PcTwin.App.Settings;
+using PcTwin.App.Twin;
+using PcTwin.App.Updates;
+using PcTwin.Core.Settings;
+using PcTwin.Core.Twin;
+
+namespace PcTwin.App.Web;
+
+/// <summary>Keeps the page up to date and applies what it asks for.</summary>
+internal sealed class PageSession(TwinStateFeed feed, SettingsController settings, UpdateController updates)
+{
+    private static readonly TimeSpan _settingsRefresh = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _updateCheck = TimeSpan.FromDays(1);
+
+    /// <summary>Runs until the window closes.</summary>
+    public async Task RunAsync(TwinPage page, CancellationToken ct)
+    {
+        page.RequestReceived += async (_, request) => await ApplyAsync(request, ct);
+        settings.Changed += (_, _) => ShowSettings(page);
+        updates.Changed += (_, _) => page.Show(PageMessageType.Update, updates.State);
+        await Task.WhenAll(ShowTwinAsync(page, ct), ShowSettingsAsync(page, ct), CheckUpdatesAsync(ct));
+    }
+
+    private async Task ShowTwinAsync(TwinPage page, CancellationToken ct)
+    {
+        await foreach (var state in feed.ReadAllAsync(ct))
+        {
+            page.Show(PageMessageType.TwinState, state);
+        }
+    }
+
+    /// <summary>The date of the last record moves on its own, so the state is read again from time to time.</summary>
+    private async Task ShowSettingsAsync(TwinPage page, CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(_settingsRefresh);
+        do
+        {
+            ShowSettings(page);
+        }
+        while (await timer.WaitForNextTickAsync(ct));
+    }
+
+    private async Task CheckUpdatesAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(_updateCheck);
+        do
+        {
+            await updates.CheckAsync(ct);
+        }
+        while (await timer.WaitForNextTickAsync(ct));
+    }
+
+    private void ShowSettings(TwinPage page) => page.Show(PageMessageType.Settings, settings.Read());
+
+    private async Task ApplyAsync(PageRequest request, CancellationToken ct)
+    {
+        try
+        {
+            await (request switch
+            {
+                SetSettingRequest set => settings.ApplyAsync(new SetSettingCommand(set.Setting, set.IsEnabled), ct),
+                InstallUpdateRequest => updates.InstallAsync(ct),
+                _ => throw new InvalidOperationException($"No action for {request.GetType().Name}."),
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            // The window is closing.
+        }
+    }
+}

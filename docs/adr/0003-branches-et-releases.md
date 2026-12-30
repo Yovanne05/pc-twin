@@ -18,7 +18,7 @@ Option 2.
 
 - `dev` : travail quotidien, push direct autorisé. Branche courte `feat/…` seulement pour un essai risqué.
 - `main` : seulement par pull request, depuis `dev` ou `fix/…` (correctif urgent). Fusion par **merge commit**.
-- Chaque fusion dans `main` publie une release : contrôles, tag `vX.Y.Z`, zip, notes tirées des commits.
+- Chaque fusion dans `main` publie une release : contrôles, tag `vX.Y.Z`, installateur, notes tirées des commits.
 - La version (SemVer) est écrite à un seul endroit : `Directory.Build.props`. La CI refuse une pull request vers `main` si cette version est déjà livrée.
 
 ## Conséquences

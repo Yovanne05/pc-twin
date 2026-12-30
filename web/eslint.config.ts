@@ -1,42 +1,75 @@
-import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
-import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
-import pluginVue from 'eslint-plugin-vue'
+import js from '@eslint/js'
+import reactHooks from 'eslint-plugin-react-hooks'
+import { defineConfig, type Config } from 'eslint/config'
+import tseslint from 'typescript-eslint'
 
-export default defineConfigWithVueTs(
+/** What each folder must not import. Features only meet in `app`. */
+const FORBIDDEN_IMPORTS: Record<string, string[]> = {
+  'features/hardware': [
+    '@/app/**',
+    '@/features/scene/**',
+    '@/features/settings/**',
+    '@/features/updates/**',
+  ],
+  'features/scene': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/settings/**',
+    '@/features/updates/**',
+    // The scene only knows the models of the hardware.
+    '@/features/hardware/*/*',
+    '!@/features/hardware/models/*',
+  ],
+  'features/settings': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/hardware/**',
+    '@/features/scene/**',
+    '@/features/updates/**',
+  ],
+  'features/updates': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/hardware/**',
+    '@/features/scene/**',
+    '@/features/settings/**',
+  ],
+  shared: ['@/app/**', '@/demo/**', '@/features/**'],
+  app: [],
+}
+
+function forbidImports([folder, patterns]: [string, string[]]): Config[] {
+  return [
+    restrict(`src/${folder}/**`, patterns),
+    // The messages of the app stop at the hooks: components only know the models.
+    // The last matching rule wins, so the patterns of the folder are repeated.
+    restrict(`src/${folder}/components/**`, [...patterns, '**/dtos/*']),
+  ]
+}
+
+function restrict(files: string, patterns: string[]): Config {
+  return { files: [files], rules: { 'no-restricted-imports': ['error', { patterns }] } }
+}
+
+export default defineConfig(
   { ignores: ['dist/**', 'coverage/**'] },
-  pluginVue.configs['flat/recommended'],
-  vueTsConfigs.strictTypeChecked,
-  skipFormatting,
+  js.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  reactHooks.configs.flat.recommended,
   {
+    languageOptions: { parserOptions: { projectService: true } },
     rules: {
-      'vue/no-v-html': 'error',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
       // Size is a signal to check, not an error.
       'max-lines': ['warn', { max: 300, skipBlankLines: true, skipComments: true }],
-      'max-lines-per-function': ['warn', { max: 60, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['warn', { max: 80, skipBlankLines: true, skipComments: true }],
       complexity: ['warn', 10],
     },
   },
   {
-    files: ['src/**/*.spec.ts'],
+    files: ['src/**/*.spec.{ts,tsx}'],
     rules: { 'max-lines-per-function': 'off' },
   },
-  {
-    // Features never depend on each other's internals, nor on the app shell.
-    files: ['src/features/scene/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        { patterns: ['@/app/*', '@/features/hardware/components/*'] },
-      ],
-    },
-  },
-  {
-    files: ['src/features/hardware/**'],
-    rules: { 'no-restricted-imports': ['error', { patterns: ['@/app/*', '@/features/scene/*'] }] },
-  },
-  {
-    files: ['src/shared/**'],
-    rules: { 'no-restricted-imports': ['error', { patterns: ['@/app/*', '@/features/*'] }] },
-  },
+  Object.entries(FORBIDDEN_IMPORTS).flatMap(forbidImports),
 )

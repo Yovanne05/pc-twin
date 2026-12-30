@@ -11,6 +11,11 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
+# Windows PowerShell and Inno Setup need the BOM to read accents.
+[*.{ps1,iss}]
+charset = utf-8-bom
+indent_size = 4
+
 [*.cs]
 indent_size = 4
 csharp_style_namespace_declarations = file_scoped:warning

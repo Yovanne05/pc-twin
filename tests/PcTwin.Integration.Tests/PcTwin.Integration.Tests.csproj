@@ -10,6 +10,10 @@
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="..\..\src\PcTwin.App\PcTwin.App.csproj" />
     <ProjectReference Include="..\..\src\PcTwin.Service\PcTwin.Service.csproj" />
+    <None Include="..\fixtures\*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Left out of the implicit usings by WPF. -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,9 @@
+{
+  "isServiceAvailable": true,
+  "change": "IDLE",
+  "history": {
+    "isEnabled": true,
+    "lastRecordedAt": "2026-12-30T18:00:00+00:00",
+    "sizeBytes": 45056
+  }
+}

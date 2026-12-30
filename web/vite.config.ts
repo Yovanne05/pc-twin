@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
-import vue from '@vitejs/plugin-vue'
+import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
@@ -29,9 +29,9 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [vue(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // WebView2 follows Edge, so a recent target is safe. Three.js alone is over the default warning size.
-  build: { target: 'es2023', chunkSizeWarningLimit: 900 },
-  test: { environment: 'jsdom' },
+  build: { target: 'es2023', chunkSizeWarningLimit: 1200 },
+  test: { environment: 'jsdom', setupFiles: './src/test/setup.ts' },
 })
