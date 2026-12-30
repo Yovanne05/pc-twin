@@ -15,11 +15,12 @@ const COLORS = HEAT_STOPS.map(({ celsius, hex }) => ({ celsius, color: new Color
 export function heatColor(celsius: number | null): Color {
   if (celsius === null) return NEUTRAL.clone()
 
-  const upper = COLORS.findIndex((stop) => celsius <= stop.celsius)
+  // Strictly below: on a stop, the blend ratio is 0 and gives its exact color, without rounding.
+  const upper = COLORS.findIndex((stop) => celsius < stop.celsius)
   const to = COLORS.at(upper)
   if (!to) return NEUTRAL.clone()
   const from = COLORS[upper - 1]
-  // Below the first stop, or above the last one (-1, so `to` is the last stop).
+  // Below the first stop, or from the last one on (-1, so `to` is the last stop).
   if (!from) return to.color.clone()
 
   const ratio = (celsius - from.celsius) / (to.celsius - from.celsius)

@@ -1,5 +1,6 @@
+import { Color } from 'three'
 import { describe, expect, it } from 'vitest'
-import { heatColor } from './heatColor'
+import { HEAT_STOPS, heatColor } from './heatColor'
 import { CASE_SIZE, PC_PARTS } from './pcLayout'
 import { PcModel } from './pcModel'
 
@@ -9,6 +10,10 @@ describe('heatColor', () => {
     expect(heatColor(120).equals(heatColor(95))).toBe(true)
     expect(heatColor(20).b).toBeGreaterThan(heatColor(20).r)
     expect(heatColor(95).r).toBeGreaterThan(heatColor(95).b)
+  })
+
+  it.each(HEAT_STOPS)('gives the exact color of the legend at $celsius °C', ({ celsius, hex }) => {
+    expect(heatColor(celsius).equals(new Color(hex))).toBe(true)
   })
 
   it('is neutral without a temperature', () => {
