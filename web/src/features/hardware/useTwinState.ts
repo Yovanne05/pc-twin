@@ -1,42 +1,53 @@
-import { computed, onScopeDispose, ref, shallowRef } from 'vue'
-import type { MessageSource } from '@/shared/bridge/messageSource'
+import { useEffect, useMemo, useState } from 'react'
+import type { AppBridge } from '@/shared/bridge/appBridge'
 import { toComponentView, toFindingView } from './hardware.mapper'
 import { twinStateSchema, type TwinState } from './twinState.schema'
 
 export type TwinStatus = 'waiting' | 'connected' | 'disconnected' | 'incompatible'
 
+interface LastMessage {
+  state: TwinState | null
+  isIncompatible: boolean
+}
+
 /** ViewModel of the main screen: last known state of the PC and current selection. */
-export function useTwinState(source: MessageSource) {
-  const state = shallowRef<TwinState | null>(null)
-  const isIncompatible = ref(false)
-  const selectedId = ref<string | null>(null)
+export function useTwinState(bridge: AppBridge) {
+  const [message, setMessage] = useState<LastMessage>({ state: null, isIncompatible: false })
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  const status = computed<TwinStatus>(() => {
-    if (isIncompatible.value) return 'incompatible'
-    if (!state.value) return 'waiting'
-    return state.value.status === 'CONNECTED' ? 'connected' : 'disconnected'
-  })
-  const rawComponents = computed(() => state.value?.snapshot?.components ?? [])
-  const findings = computed(() =>
-    (state.value?.findings ?? []).map((finding) => toFindingView(finding, rawComponents.value)),
-  )
-  const components = computed(() =>
-    rawComponents.value.map((item) => toComponentView(item, state.value?.findings ?? [])),
-  )
-  const selected = computed(
-    () => components.value.find((component) => component.id === selectedId.value) ?? null,
+  useEffect(
+    () =>
+      bridge.subscribe('TWIN_STATE', (payload) => {
+        const result = twinStateSchema.safeParse(payload)
+        setMessage((previous) =>
+          result.success
+            ? { state: result.data, isIncompatible: false }
+            : { ...previous, isIncompatible: true },
+        )
+      }),
+    [bridge],
   )
 
-  function select(id: string | null) {
-    selectedId.value = id
+  const { components, findings } = useMemo(() => {
+    const raw = message.state?.snapshot?.components ?? []
+    const rawFindings = message.state?.findings ?? []
+    return {
+      components: raw.map((component) => toComponentView(component, rawFindings)),
+      findings: rawFindings.map((finding) => toFindingView(finding, raw)),
+    }
+  }, [message.state])
+
+  return {
+    status: toStatus(message),
+    components,
+    findings,
+    selected: components.find((component) => component.id === selectedId) ?? null,
+    select: setSelectedId,
   }
+}
 
-  const stop = source.subscribe((message) => {
-    const result = twinStateSchema.safeParse(message)
-    isIncompatible.value = !result.success
-    if (result.success) state.value = result.data
-  })
-  onScopeDispose(stop)
-
-  return { status, components, findings, selected, select }
+function toStatus({ state, isIncompatible }: LastMessage): TwinStatus {
+  if (isIncompatible) return 'incompatible'
+  if (!state) return 'waiting'
+  return state.status === 'CONNECTED' ? 'connected' : 'disconnected'
 }

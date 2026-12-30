@@ -28,7 +28,7 @@ public partial class MainWindow : Window
             var page = await TwinPage.OpenAsync(WebView);
             await foreach (var state in _feed.ReadAllAsync(_closing.Token))
             {
-                page.Show(state);
+                page.Show(PageMessageType.TwinState, state);
             }
         }
         catch (OperationCanceledException)

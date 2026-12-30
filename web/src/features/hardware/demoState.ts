@@ -1,25 +1,6 @@
-import type { MessageSource } from '@/shared/bridge/messageSource'
 import type { ComponentKind, SensorKind, TwinState } from './twinState.schema'
 
-const INTERVAL_MS = 1000
-
 /** Made-up but plausible PC, to work on the interface in a browser without the desktop app. */
-export function createDemoSource(): MessageSource {
-  return {
-    subscribe(listener) {
-      let tick = 0
-      const send = () => {
-        listener(createDemoState(tick++))
-      }
-      send()
-      const timer = setInterval(send, INTERVAL_MS)
-      return () => {
-        clearInterval(timer)
-      }
-    },
-  }
-}
-
 export function createDemoState(tick: number): TwinState {
   const wave = Math.sin(tick / 8)
   const cpuTemperature = 82 + wave * 7

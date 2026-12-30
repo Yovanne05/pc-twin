@@ -1,6 +1,6 @@
 # ADR-0001 : choix de la stack
 
-Statut : accepté · 2026-12-30
+Statut : accepté · 2026-12-30 · interface Vue remplacée par React (ADR-0004)
 
 ## Contexte
 

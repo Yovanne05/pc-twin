@@ -1,0 +1,44 @@
+.details {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.details h3 {
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.details dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.details dt {
+  overflow-wrap: anywhere;
+}
+
+.details dt,
+.note,
+.details summary {
+  color: var(--text-muted);
+}
+
+.details dd {
+  flex: none;
+}
+
+.details summary {
+  padding: 4px 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.details summary:hover {
+  color: var(--text);
+}

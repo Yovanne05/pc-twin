@@ -74,4 +74,5 @@ git switch dev; git pull; git fetch; git merge origin/main; git push
 - [ADR-0001 : choix de la stack](docs/adr/0001-stack.md)
 - [ADR-0002 : isolement du service administrateur](docs/adr/0002-service-administrateur.md)
 - [ADR-0003 : branches et releases](docs/adr/0003-branches-et-releases.md)
+- [ADR-0004 : interface en React](docs/adr/0004-interface-react.md)
 - [ADR-0005 : historique, réglages et installateur](docs/adr/0005-historique-et-reglages.md)

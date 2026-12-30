@@ -1,9 +1,10 @@
-import type { MessageSource } from './messageSource'
+import { readPayload, type AppBridge } from './appBridge'
 
 /** Channel that WebView2 adds to the page when it runs inside the desktop app. */
 interface WebViewChannel {
   addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void
   removeEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void
+  postMessage(message: unknown): void
 }
 
 declare global {
@@ -13,19 +14,24 @@ declare global {
 }
 
 /** Returns null in a normal browser. */
-export function createWebViewSource(): MessageSource | null {
+export function createWebViewBridge(): AppBridge | null {
   const channel = window.chrome?.webview
   if (!channel) return null
 
   return {
-    subscribe(listener) {
+    isDemo: false,
+    subscribe(type, listener) {
       const onMessage = (event: MessageEvent<unknown>) => {
-        listener(event.data)
+        const message = readPayload(event.data, type)
+        if (message) listener(message.payload)
       }
       channel.addEventListener('message', onMessage)
       return () => {
         channel.removeEventListener('message', onMessage)
       }
+    },
+    send(request) {
+      channel.postMessage(request)
     },
   }
 }

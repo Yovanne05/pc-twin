@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
   S["PcTwin.Service<br/>administrateur<br/>lit les capteurs"] -- "named pipe, sens unique" --> A["PcTwin.App<br/>utilisateur normal<br/>analyse les mesures"]
-  A -- "message WebView2, sens unique" --> W["web<br/>Vue + Three.js<br/>affiche"]
+  A -- "messages WebView2" --> W["web<br/>React + Three.js<br/>affiche"]
   S -- "écrit" --> D[("ProgramData<br/>réglages, historique")]
 ```
 

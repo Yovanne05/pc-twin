@@ -1,0 +1,61 @@
+.view {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Line from the label down to the part. */
+.label::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 16px;
+  background: var(--border-input);
+  content: '';
+}
+
+.warning {
+  border-color: var(--warning);
+}
+
+.warning strong {
+  color: var(--warning);
+}
+
+.critical {
+  border-color: var(--danger);
+}
+
+.critical strong {
+  color: var(--danger);
+}

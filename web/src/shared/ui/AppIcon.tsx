@@ -1,4 +1,6 @@
-<script lang="ts">
+import styles from './AppIcon.module.css'
+import { cx } from './cx'
+
 /** Outline icons on a 24 × 24 grid. Always decorative: the text next to them carries the meaning. */
 const PATHS = {
   cpu: 'M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9.5 9.5h5v5h-5ZM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
@@ -14,28 +16,17 @@ const PATHS = {
   assemble: 'M4 4l5 5M9 5v4H5M20 4l-5 5M15 5v4h4M4 20l5-5M5 15h4v4M20 20l-5-5M19 15h-4v4',
   center: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v4M12 18v4M2 12h4M18 12h4',
   plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0ZM12 17v4',
+  settings:
+    'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+  back: 'M19 12H5M11 6l-6 6 6 6',
 } as const
 
 export type IconName = keyof typeof PATHS
-</script>
 
-<script setup lang="ts">
-defineProps<{ name: IconName }>()
-</script>
-
-<template>
-  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="PATHS[name]" /></svg>
-</template>
-
-<style scoped>
-.icon {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
+export function AppIcon({ name, className }: { name: IconName; className?: string | undefined }) {
+  return (
+    <svg className={cx(styles.icon, className)} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  )
 }
-</style>

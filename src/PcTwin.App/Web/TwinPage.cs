@@ -3,11 +3,12 @@ using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using PcTwin.Contracts.Transport;
-using PcTwin.Core.Twin;
 
 namespace PcTwin.App.Web;
 
-/// <summary>The web interface inside the window. Data flows one way: from the app to the page.</summary>
+/// <summary>
+/// The web interface inside the window. The app sends it states; it can only answer with a <see cref="PageRequest"/>.
+/// </summary>
 internal sealed class TwinPage
 {
     // ".example" is a reserved domain: it can never reach a real site.
@@ -16,13 +17,15 @@ internal sealed class TwinPage
 
     private readonly CoreWebView2 _core;
     private readonly Uri _home;
-    private TwinState _lastState = TwinState.Disconnected;
+    private readonly Dictionary<PageMessageType, object> _lastPayloads = [];
 
     private TwinPage(CoreWebView2 core, Uri home)
     {
         _core = core;
         _home = home;
     }
+
+    public event EventHandler<PageRequest>? RequestReceived;
 
     public static async Task<TwinPage> OpenAsync(WebView2 view)
     {
@@ -34,15 +37,16 @@ internal sealed class TwinPage
         var page = new TwinPage(view.CoreWebView2, FindHome());
         page.Harden();
         page.MapFiles();
-        page._core.NavigationCompleted += (_, _) => page.Post();
+        page._core.NavigationCompleted += (_, _) => page.PostAll();
+        page._core.WebMessageReceived += page.OnMessage;
         page._core.Navigate(page._home.AbsoluteUri);
         return page;
     }
 
-    public void Show(TwinState state)
+    public void Show(PageMessageType type, object payload)
     {
-        _lastState = state;
-        Post();
+        _lastPayloads[type] = payload;
+        Post(type, payload);
     }
 
     private static Uri FindHome()
@@ -61,8 +65,25 @@ internal sealed class TwinPage
     private const bool IsDebugBuild = false;
 #endif
 
-    private void Post() =>
-        _core.PostWebMessageAsJson(JsonSerializer.Serialize(_lastState, WireJson.Options));
+    /// <summary>A page that has just loaded missed the previous messages.</summary>
+    private void PostAll()
+    {
+        foreach (var (type, payload) in _lastPayloads)
+        {
+            Post(type, payload);
+        }
+    }
+
+    private void Post(PageMessageType type, object payload) =>
+        _core.PostWebMessageAsJson(JsonSerializer.Serialize(new PageMessage(type, payload), WireJson.Options));
+
+    private void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
+    {
+        if (IsHome(args.Source) && PageRequest.TryParse(args.WebMessageAsJson) is { } request)
+        {
+            RequestReceived?.Invoke(this, request);
+        }
+    }
 
     private void MapFiles()
     {

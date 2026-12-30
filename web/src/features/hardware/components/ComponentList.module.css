@@ -1,0 +1,118 @@
+.title {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.card:hover {
+  border-color: var(--border-input);
+}
+
+.selected,
+.selected:hover {
+  border-color: var(--primary);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  text-align: left;
+}
+
+.kindIcon {
+  color: var(--text-muted);
+}
+
+.selected .kindIcon {
+  color: var(--primary);
+}
+
+.names {
+  display: grid;
+}
+
+.name {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.temperature {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.critical {
+  color: var(--danger);
+}
+
+.chevron {
+  grid-column: 4;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: transform 150ms ease-out;
+}
+
+.selected .chevron {
+  transform: rotate(180deg);
+}
+
+.load {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--border);
+}
+
+.loadValue {
+  min-width: 44px;
+  text-align: right;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
