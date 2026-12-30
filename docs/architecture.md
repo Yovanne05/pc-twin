@@ -30,5 +30,5 @@ flowchart LR
 ## Ajouter…
 
 - **une règle d'analyse** : une classe dans `Core/Diagnostics/Rules`, son test, une ligne dans `DiagnosticEngine.CreateDefault()`, son texte dans `hardware.mapper.ts`.
-- **un type de composant** : `ComponentKind`, `SensorMapper`, `twinState.schema.ts`, puis une pièce dans `pcLayout.ts`.
-- **un vrai modèle 3D** : remplacer `createMesh` dans `pcModel.ts` ; le reste de la scène ne change pas.
+- **un type de composant** : `ComponentKind`, `SensorMapper`, `twinState.schema.ts`, puis une pièce dans `pcLayout.ts` et sa forme dans `partShapes.ts`.
+- **une pièce 3D plus détaillée** : sa fonction dans `partShapes.ts`. Les surfaces `heat` et `heatTint` prennent la couleur de la température.

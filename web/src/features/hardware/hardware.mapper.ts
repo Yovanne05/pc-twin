@@ -13,6 +13,21 @@ export interface SensorView {
   value: string
 }
 
+export interface SensorGroupView {
+  kind: SensorKind
+  label: string
+  /** The measures worth reading first; `others` is folded. */
+  main: SensorView[]
+  others: SensorView[]
+}
+
+export interface LoadView {
+  label: string
+  /** 0 to 100. */
+  percent: number
+  value: string
+}
+
 export interface ComponentView {
   id: string
   name: string
@@ -22,7 +37,10 @@ export interface ComponentView {
   temperature: number | null
   temperatureLabel: string
   severity: Severity | null
-  sensors: SensorView[]
+  load: LoadView | null
+  sensorGroups: SensorGroupView[]
+  /** Some sensors stay at zero: the driver or the administrator rights are missing. */
+  hasUnreadSensors: boolean
 }
 
 export interface FindingView {
@@ -49,6 +67,24 @@ const UNITS: Record<SensorKind, string> = {
   CLOCK: 'MHz',
 }
 
+const GROUP_LABELS: Record<SensorKind, string> = {
+  TEMPERATURE: 'Températures',
+  LOAD: 'Utilisation',
+  POWER: 'Consommation',
+  FAN: 'Ventilateurs',
+  CLOCK: 'Fréquences',
+}
+const GROUP_ORDER: SensorKind[] = ['TEMPERATURE', 'LOAD', 'FAN', 'POWER', 'CLOCK']
+const MAIN_SENSORS = 4
+
+/** The one load that sums up a component, by its LibreHardwareMonitor name. */
+const MAIN_LOAD: Partial<Record<ComponentKind, { sensor: string; label: string }>> = {
+  CPU: { sensor: 'CPU Total', label: 'Utilisation' },
+  GPU: { sensor: 'GPU Core', label: 'Utilisation' },
+  MEMORY: { sensor: 'Memory', label: 'Mémoire utilisée' },
+  STORAGE: { sensor: 'Used Space', label: 'Espace utilisé' },
+}
+
 const HEAT_ADVICE: Record<ComponentKind, string> = {
   CPU: 'Vérifie que le ventirad tourne et n’est pas plein de poussière. Si ça continue, refais la pâte thermique.',
   GPU: 'Vérifie les ventilateurs de la carte et l’arrivée d’air à l’avant du boîtier.',
@@ -58,7 +94,8 @@ const HEAT_ADVICE: Record<ComponentKind, string> = {
 }
 
 export function toComponentView(component: HardwareComponent, findings: Finding[]): ComponentView {
-  const temperature = hottest(component)
+  const readable = component.sensors.filter(isRead)
+  const temperature = hottest(readable)
   return {
     id: component.id,
     name: component.name,
@@ -67,7 +104,9 @@ export function toComponentView(component: HardwareComponent, findings: Finding[
     temperature,
     temperatureLabel: temperature === null ? '–' : format('TEMPERATURE', temperature),
     severity: findings.find((finding) => finding.componentId === component.id)?.severity ?? null,
-    sensors: component.sensors.map(toSensorView),
+    load: toLoadView(component),
+    sensorGroups: toSensorGroups(component.kind, readable),
+    hasUnreadSensors: readable.length < component.sensors.length,
   }
 }
 
@@ -92,8 +131,40 @@ export function toFindingView(finding: Finding, components: HardwareComponent[])
   }
 }
 
-function hottest(component: HardwareComponent): number | null {
-  const values = component.sensors
+/** A temperature, power or clock at zero is not a measure: it is what a missing driver looks like. */
+function isRead({ kind, value }: SensorReading): boolean {
+  return kind === 'LOAD' || kind === 'FAN' || value > 0
+}
+
+function toLoadView({ kind, sensors }: HardwareComponent): LoadView | null {
+  const main = MAIN_LOAD[kind]
+  const sensor = sensors.find((item) => item.kind === 'LOAD' && item.name === main?.sensor)
+  if (!main || !sensor) return null
+  return {
+    label: main.label,
+    percent: Math.min(100, Math.max(0, sensor.value)),
+    value: format('LOAD', sensor.value),
+  }
+}
+
+function toSensorGroups(component: ComponentKind, sensors: SensorReading[]): SensorGroupView[] {
+  const mainLoad = MAIN_LOAD[component]?.sensor
+  return GROUP_ORDER.flatMap((kind) => {
+    const views = sensors
+      .filter((sensor) => sensor.kind === kind)
+      .sort((a, b) => Number(b.name === mainLoad) - Number(a.name === mainLoad))
+      .map(toSensorView)
+    if (views.length === 0) return []
+    // Folding a single line would take as much room as showing it.
+    const shown = views.length === MAIN_SENSORS + 1 ? views.length : MAIN_SENSORS
+    return [
+      { kind, label: GROUP_LABELS[kind], main: views.slice(0, shown), others: views.slice(shown) },
+    ]
+  })
+}
+
+function hottest(sensors: SensorReading[]): number | null {
+  const values = sensors
     .filter((sensor) => sensor.kind === 'TEMPERATURE')
     .map((sensor) => sensor.value)
   return values.length === 0 ? null : Math.max(...values)

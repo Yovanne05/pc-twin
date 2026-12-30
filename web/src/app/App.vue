@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import ComponentDetails from '@/features/hardware/components/ComponentDetails.vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import ComponentList from '@/features/hardware/components/ComponentList.vue'
 import FindingList from '@/features/hardware/components/FindingList.vue'
 import { createDemoSource } from '@/features/hardware/demoSource'
 import type { ComponentKind } from '@/features/hardware/twinState.schema'
 import { useTwinState } from '@/features/hardware/useTwinState'
-import TwinSceneView from '@/features/scene/TwinSceneView.vue'
+import HeatLegend from '@/features/scene/HeatLegend.vue'
+import TwinSceneView, { type PartView } from '@/features/scene/TwinSceneView.vue'
 import { createWebViewSource } from '@/shared/bridge/webViewSource'
+import AppIcon from '@/shared/ui/AppIcon.vue'
+import EmptyState from './EmptyState.vue'
 import StatusBadge from './StatusBadge.vue'
 
 const webViewSource = createWebViewSource()
@@ -15,12 +17,16 @@ const { status, components, findings, selected, select } = useTwinState(
   webViewSource ?? createDemoSource(),
 )
 const isExploded = ref(false)
+const scene = useTemplateRef('scene')
 
-const temperatures = computed(() => {
-  const byKind = new Map<ComponentKind, number | null>()
-  for (const { kind, temperature } of components.value) {
-    const known = byKind.get(kind) ?? null
-    byKind.set(kind, temperature === null ? known : Math.max(known ?? temperature, temperature))
+/** The scene has one part per kind: the hottest component speaks for the others. */
+const parts = computed(() => {
+  const byKind = new Map<ComponentKind, PartView>()
+  for (const component of components.value) {
+    const { kind, kindLabel, temperature, temperatureLabel, severity } = component
+    const known = byKind.get(kind)
+    if (known && (known.temperature ?? 0) >= (temperature ?? 0)) continue
+    byKind.set(kind, { label: kindLabel, temperature, temperatureLabel, severity })
   }
   return byKind
 })
@@ -33,40 +39,40 @@ function selectByKind(kind: ComponentKind | null) {
 <template>
   <div class="layout">
     <main class="stage">
+      <TwinSceneView
+        ref="scene"
+        :parts="parts"
+        :selected-kind="selected?.kind ?? null"
+        :exploded="isExploded"
+        @pick="selectByKind"
+      />
       <header class="toolbar">
         <h1>PC Twin</h1>
         <StatusBadge :status="status" :is-demo="webViewSource === null" />
-        <button
-          type="button"
-          class="explode"
-          :aria-pressed="isExploded"
-          @click="isExploded = !isExploded"
-        >
-          {{ isExploded ? 'Remonter le PC' : 'Éclater la vue' }}
-        </button>
       </header>
-      <div class="scene">
-        <TwinSceneView
-          :temperatures="temperatures"
-          :selected-kind="selected?.kind ?? null"
-          :exploded="isExploded"
-          @pick="selectByKind"
-        />
-      </div>
+      <footer class="controls">
+        <HeatLegend />
+        <div class="actions">
+          <button type="button" @click="scene?.resetView()">
+            <AppIcon name="center" />Recentrer
+          </button>
+          <button type="button" @click="isExploded = !isExploded">
+            <AppIcon :name="isExploded ? 'assemble' : 'explode'" />
+            {{ isExploded ? 'Remonter le PC' : 'Éclater la vue' }}
+          </button>
+        </div>
+      </footer>
     </main>
 
     <aside class="panel" aria-label="Mesures">
-      <p v-if="components.length === 0" class="empty">
-        Aucune mesure pour l’instant. Démarre le service PC Twin en administrateur.
-      </p>
+      <EmptyState v-if="components.length === 0" :status="status" />
       <template v-else>
-        <FindingList :findings="findings" @select="select" />
+        <FindingList :findings="findings" :components="components" @select="select" />
         <ComponentList
           :components="components"
           :selected-id="selected?.id ?? null"
           @select="select"
         />
-        <ComponentDetails v-if="selected" :component="selected" @close="select(null)" />
       </template>
     </aside>
   </div>
@@ -75,21 +81,37 @@ function selectByKind(kind: ComponentKind | null) {
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 384px;
   height: 100vh;
 }
 
 .stage {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
   min-width: 0;
+  min-height: 0;
 }
 
-.toolbar {
+.toolbar,
+.controls {
+  position: absolute;
+  right: 0;
+  left: 0;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 16px;
+  padding: 16px 24px;
+  /* The empty space between the controls still turns the PC. */
+  pointer-events: none;
+}
+
+.toolbar {
+  top: 0;
+}
+
+.controls {
+  bottom: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 
 h1 {
@@ -97,32 +119,37 @@ h1 {
   font-weight: 600;
 }
 
-.explode {
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   height: 36px;
-  margin-left: auto;
   padding: 0 12px;
   border: 1px solid var(--border-input);
   border-radius: var(--radius);
-  background: none;
+  background: var(--bg);
+  font-size: 0.875rem;
+  pointer-events: auto;
 }
 
-.explode:hover {
+.actions button:hover {
   background: var(--surface);
-}
-
-.scene {
-  min-height: 0;
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
   overflow-y: auto;
   border-left: 1px solid var(--border);
   background: var(--surface);
-}
-
-.empty {
-  padding: 16px;
-  color: var(--text-muted);
+  scrollbar-gutter: stable;
 }
 
 @media (max-width: 767px) {

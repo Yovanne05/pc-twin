@@ -33,7 +33,7 @@ describe('PC layout', () => {
 describe('PcModel', () => {
   it('comes back to its place after the exploded view', () => {
     const model = new PcModel()
-    const positions = () => model.clickableMeshes.map((mesh) => mesh.position.toArray())
+    const positions = () => model.root.children.map((part) => part.position.toArray())
     const assembled = positions()
 
     model.setExplosion(1)
@@ -41,5 +41,14 @@ describe('PcModel', () => {
 
     model.setExplosion(0)
     expect(positions()).toEqual(assembled)
+  })
+
+  it('finds the component behind each mesh that can be clicked', () => {
+    const model = new PcModel()
+
+    const kinds = new Set(model.clickableMeshes.map((mesh) => model.kindOf(mesh)))
+
+    expect(kinds).toEqual(new Set(['CPU', 'GPU', 'MEMORY', 'MOTHERBOARD', 'STORAGE']))
+    expect(model.kindOf(model.root)).toBeNull()
   })
 })

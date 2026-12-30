@@ -2,49 +2,50 @@
 import type { ComponentView } from '../hardware.mapper'
 
 defineProps<{ component: ComponentView }>()
-const emit = defineEmits<{ close: [] }>()
 </script>
 
 <template>
-  <section class="details" aria-labelledby="details-title">
-    <header>
-      <h2 id="details-title">{{ component.name }}</h2>
-      <button type="button" class="close" @click="emit('close')">Fermer</button>
-    </header>
-    <p v-if="component.sensors.length === 0" class="empty">Aucun capteur lisible.</p>
-    <dl v-else>
-      <div v-for="sensor in component.sensors" :key="sensor.id">
-        <dt>{{ sensor.name }}</dt>
-        <dd>{{ sensor.value }}</dd>
-      </div>
-    </dl>
-  </section>
+  <div class="details">
+    <p v-if="component.hasUnreadSensors" class="note">
+      Certains capteurs ne sont pas lus. Vérifie que le pilote PawnIO est installé et que le service
+      tourne en administrateur.
+    </p>
+    <p v-else-if="component.sensorGroups.length === 0" class="note">Aucun capteur lisible.</p>
+
+    <section v-for="group in component.sensorGroups" :key="group.kind">
+      <h3>{{ group.label }}</h3>
+      <dl>
+        <div v-for="sensor in group.main" :key="sensor.id">
+          <dt>{{ sensor.name }}</dt>
+          <dd>{{ sensor.value }}</dd>
+        </div>
+      </dl>
+      <details v-if="group.others.length > 0">
+        <summary>{{ group.others.length }} autres mesures</summary>
+        <dl>
+          <div v-for="sensor in group.others" :key="sensor.id">
+            <dt>{{ sensor.name }}</dt>
+            <dd>{{ sensor.value }}</dd>
+          </div>
+        </dl>
+      </details>
+    </section>
+  </div>
 </template>
 
 <style scoped>
 .details {
-  padding: 16px 12px;
-}
-
-header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-h2 {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.close {
-  padding: 4px 8px;
-  border: 1px solid var(--border-input);
-  border-radius: var(--radius);
-  background: none;
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
   font-size: 0.875rem;
+}
+
+h3 {
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 dl div {
@@ -52,11 +53,29 @@ dl div {
   justify-content: space-between;
   gap: 12px;
   padding: 4px 0;
-  font-size: 0.875rem;
+}
+
+dt {
+  overflow-wrap: anywhere;
 }
 
 dt,
-.empty {
+.note,
+summary {
   color: var(--text-muted);
+}
+
+dd {
+  flex: none;
+}
+
+summary {
+  padding: 4px 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+summary:hover {
+  color: var(--text);
 }
 </style>

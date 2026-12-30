@@ -1,22 +1,37 @@
 import {
-  AmbientLight,
+  ACESFilmicToneMapping,
+  CircleGeometry,
   DirectionalLight,
+  Mesh,
+  MeshStandardMaterial,
+  PCFShadowMap,
   PerspectiveCamera,
+  PMREMGenerator,
   Raycaster,
   Scene,
   Vector2,
   WebGLRenderer,
+  type Texture,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { ComponentKind } from '@/features/hardware/twinState.schema'
+import { CASE_SIZE } from './pcLayout'
 import { PcModel } from './pcModel'
 
 const EXPLOSION_SPEED = 0.12
 const CLICK_TOLERANCE_PX = 5
+const HOME_VIEW = [3.7, 2, 8.6] as const
+
+/** Where to write the label of a part, in pixels from the top left of the canvas. */
+export type LabelPosition = (kind: ComponentKind) => { x: number; y: number } | null
 
 export interface TwinSceneOptions {
   reducedMotion: boolean
   onPick: (kind: ComponentKind | null) => void
+  onHover: (kind: ComponentKind | null) => void
+  /** Called after each drawing, to move the labels with the parts. */
+  onRender: (positionOf: LabelPosition) => void
 }
 
 /**
@@ -29,12 +44,16 @@ export class TwinScene {
   private readonly camera = new PerspectiveCamera(40, 1, 0.1, 100)
   private readonly controls: OrbitControls
   private readonly model = new PcModel()
+  private readonly floor = createFloor()
+  private readonly environment: Texture
   private readonly listeners = new AbortController()
   private readonly resizeObserver: ResizeObserver
   private explosion = 0
   private explosionTarget = 0
   private frame: number | null = null
   private pressedAt = new Vector2()
+  private hovered: ComponentKind | null = null
+  private shownTemperatures = ''
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -43,27 +62,46 @@ export class TwinScene {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 
-    const key = new DirectionalLight('#ffffff', 2.6)
-    key.position.set(3, 5, 6)
-    this.scene.add(new AmbientLight('#ffffff', 1.4), key, this.model.root)
-    this.camera.position.set(4.2, 2.6, 8.2)
+    this.renderer.toneMapping = ACESFilmicToneMapping
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = PCFShadowMap
+    // Shadows only change with the exploded view, not with the camera or the measures.
+    this.renderer.shadowMap.autoUpdate = false
+    this.renderer.shadowMap.needsUpdate = true
+
+    this.environment = createEnvironment(this.renderer)
+    this.scene.environment = this.environment
+    this.scene.environmentIntensity = 0.6
+    this.scene.add(createKeyLight(), this.floor, this.model.root)
+    this.camera.position.set(...HOME_VIEW)
 
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enableDamping = !options.reducedMotion
     this.controls.enablePan = false
+    // Slightly below the middle, to leave room for the buttons.
+    this.controls.target.set(0, -0.25, 0)
     this.controls.minDistance = 5
     this.controls.maxDistance = 16
+    // Never look from under the floor.
+    this.controls.maxPolarAngle = Math.PI * 0.55
+    this.controls.saveState()
     this.controls.addEventListener('change', this.requestRender)
 
     const { signal } = this.listeners
     canvas.addEventListener('pointerdown', this.onPointerDown, { signal })
     canvas.addEventListener('pointerup', this.onPointerUp, { signal })
+    canvas.addEventListener('pointermove', this.onPointerMove, { signal })
+    canvas.addEventListener('pointerleave', this.onPointerLeave, { signal })
 
     this.resizeObserver = new ResizeObserver(this.resize)
     this.resizeObserver.observe(canvas)
   }
 
   setTemperatures(temperatures: ReadonlyMap<ComponentKind, number | null>): void {
+    // One message per second, but most of them change no visible color.
+    const shown = [...temperatures].map(([kind, value]) => `${kind}:${value?.toFixed(0)}`).join()
+    if (shown === this.shownTemperatures) return
+    this.shownTemperatures = shown
     this.model.setTemperatures(temperatures)
     this.requestRender()
   }
@@ -77,6 +115,17 @@ export class TwinScene {
     this.explosionTarget = isExploded ? 1 : 0
     if (this.options.reducedMotion) this.explosion = this.explosionTarget
     this.model.setExplosion(this.explosion)
+    this.renderer.shadowMap.needsUpdate = true
+    this.requestRender()
+  }
+
+  /** Draws again without any change, for labels that just appeared. */
+  refresh(): void {
+    this.requestRender()
+  }
+
+  resetView(): void {
+    this.controls.reset()
     this.requestRender()
   }
 
@@ -86,6 +135,9 @@ export class TwinScene {
     this.resizeObserver.disconnect()
     this.controls.dispose()
     this.model.dispose()
+    this.floor.geometry.dispose()
+    this.floor.material.dispose()
+    this.environment.dispose()
     this.renderer.dispose()
   }
 
@@ -99,6 +151,14 @@ export class TwinScene {
     // With damping, update() fires 'change' until the camera stops, which asks for the next frame.
     this.controls.update()
     this.renderer.render(this.scene, this.camera)
+    this.options.onRender(this.positionOf)
+  }
+
+  private readonly positionOf: LabelPosition = (kind) => {
+    const point = this.model.anchorOf(kind)?.project(this.camera)
+    if (!point) return null
+    const { clientWidth, clientHeight } = this.canvas
+    return { x: ((point.x + 1) / 2) * clientWidth, y: ((1 - point.y) / 2) * clientHeight }
   }
 
   private stepExplosion(): void {
@@ -109,6 +169,7 @@ export class TwinScene {
         ? this.explosionTarget
         : this.explosion + remaining * EXPLOSION_SPEED
     this.model.setExplosion(this.explosion)
+    this.renderer.shadowMap.needsUpdate = true
     this.requestRender()
   }
 
@@ -131,6 +192,21 @@ export class TwinScene {
     if (moved <= CLICK_TOLERANCE_PX) this.options.onPick(this.pick(event))
   }
 
+  private readonly onPointerMove = (event: PointerEvent): void => {
+    if (event.buttons === 0) this.setHovered(this.pick(event))
+  }
+
+  private readonly onPointerLeave = (): void => {
+    this.setHovered(null)
+  }
+
+  private setHovered(kind: ComponentKind | null): void {
+    if (kind === this.hovered) return
+    this.hovered = kind
+    this.canvas.style.cursor = kind ? 'pointer' : ''
+    this.options.onHover(kind)
+  }
+
   private pick(event: PointerEvent): ComponentKind | null {
     const bounds = this.canvas.getBoundingClientRect()
     const pointer = new Vector2(
@@ -142,4 +218,42 @@ export class TwinScene {
     const [hit] = raycaster.intersectObjects(this.model.clickableMeshes, false)
     return this.model.kindOf(hit?.object)
   }
+}
+
+/** Neutral studio light, computed once: gives reflections to the metal parts. */
+function createEnvironment(renderer: WebGLRenderer): Texture {
+  const generator = new PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  const { texture } = generator.fromScene(room, 0.04)
+  room.dispose()
+  generator.dispose()
+  return texture
+}
+
+function createKeyLight(): DirectionalLight {
+  const light = new DirectionalLight('#ffffff', 2.4)
+  light.position.set(3.5, 6, 7)
+  light.castShadow = true
+  light.shadow.mapSize.set(2048, 2048)
+  light.shadow.normalBias = 0.02
+  light.shadow.radius = 4
+  const { camera } = light.shadow
+  camera.left = camera.bottom = -5
+  camera.right = camera.top = 5
+  camera.far = 20
+  return light
+}
+
+/** Half transparent, so that it works on the light and the dark theme. */
+function createFloor(): Mesh<CircleGeometry, MeshStandardMaterial> {
+  const material = new MeshStandardMaterial({
+    color: '#6b7385',
+    roughness: 0.9,
+    transparent: true,
+    opacity: 0.22,
+  })
+  const floor = new Mesh(new CircleGeometry(3.5, 96).rotateX(-Math.PI / 2), material)
+  floor.position.y = -CASE_SIZE[1] / 2 - 0.2
+  floor.receiveShadow = true
+  return floor
 }

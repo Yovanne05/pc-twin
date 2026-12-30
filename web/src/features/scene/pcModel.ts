@@ -1,105 +1,110 @@
 import {
   BoxGeometry,
-  Color,
-  CylinderGeometry,
   EdgesGeometry,
   Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
-  MeshStandardMaterial,
   Vector3,
-  type BufferGeometry,
+  type Material,
 } from 'three'
 import type { ComponentKind } from '@/features/hardware/twinState.schema'
 import { heatColor } from './heatColor'
-import { CASE_SIZE, PC_PARTS, type PartLayout } from './pcLayout'
+import { applyHeat, createHeatMaterials, createSharedMaterials } from './materials'
+import { createCaseShape, PART_SHAPES } from './partShapes'
+import { PC_PARTS, type PartLayout, type Vector } from './pcLayout'
 
-const PASSIVE_COLOR = '#4a5160'
-const SELECTED_GLOW = new Color('#ffffff')
-const NO_GLOW = new Color('#000000')
-
-export type PartMesh = Mesh<BufferGeometry, MeshStandardMaterial>
+const OUTLINE_COLOR = '#8db8e8'
+const OUTLINE_MARGIN = 0.05
 
 interface Part {
   layout: PartLayout
-  mesh: PartMesh
+  group: Group
+  meshes: Mesh[]
+  outline: LineSegments
+  heat: ReturnType<typeof createHeatMaterials>
 }
 
-/** The 3D PC. Boxes for now; real .glb models will replace them here without touching the scene. */
+/** The 3D PC, drawn from simple shapes. */
 export class PcModel {
   readonly root = new Group()
-  private readonly parts: Part[] = PC_PARTS.map((layout) => ({ layout, mesh: createMesh(layout) }))
+  private readonly shared = createSharedMaterials()
+  private readonly outlineMaterial = new LineBasicMaterial({ color: OUTLINE_COLOR })
+  private readonly parts: Part[] = PC_PARTS.map((layout) => this.createPart(layout))
 
   constructor() {
-    this.root.add(createCase(), ...this.parts.map((part) => part.mesh))
+    const shell = createCaseShape().build({ ...this.shared, ...createHeatMaterials() })
+    this.root.add(...shell, ...this.parts.map((part) => part.group))
   }
 
-  get clickableMeshes(): PartMesh[] {
-    return this.parts.filter((part) => part.layout.kind !== null).map((part) => part.mesh)
+  get clickableMeshes(): Mesh[] {
+    return this.parts.filter(({ layout }) => layout.kind !== null).flatMap(({ meshes }) => meshes)
   }
 
-  kindOf(mesh: unknown): ComponentKind | null {
-    return this.parts.find((part) => part.mesh === mesh)?.layout.kind ?? null
+  kindOf(object: unknown): ComponentKind | null {
+    const owner = this.parts.find(({ meshes }) => meshes.some((mesh) => mesh === object))
+    return owner?.layout.kind ?? null
+  }
+
+  /** Middle of the top edge of the part, on the glass side: where its label points. */
+  anchorOf(kind: ComponentKind): Vector3 | null {
+    const part = this.parts.find(({ layout }) => layout.kind === kind)
+    if (!part) return null
+    const [, height, depth] = part.layout.size
+    return part.group.position.clone().add(new Vector3(0, height / 2, depth / 2))
   }
 
   setTemperatures(temperatures: ReadonlyMap<ComponentKind, number | null>): void {
-    for (const { layout, mesh } of this.parts) {
-      if (layout.kind) mesh.material.color.copy(heatColor(temperatures.get(layout.kind) ?? null))
+    for (const { layout, heat } of this.parts) {
+      if (layout.kind) applyHeat(heat, heatColor(temperatures.get(layout.kind) ?? null))
     }
   }
 
   setSelected(kind: ComponentKind | null): void {
-    for (const { layout, mesh } of this.parts) {
-      const isSelected = kind !== null && layout.kind === kind
-      mesh.material.emissive.copy(isSelected ? SELECTED_GLOW : NO_GLOW)
+    for (const { layout, outline } of this.parts) {
+      outline.visible = kind !== null && layout.kind === kind
     }
   }
 
   /** 0: assembled, 1: fully exploded. */
   setExplosion(ratio: number): void {
-    for (const { layout, mesh } of this.parts) {
-      mesh.position.set(...layout.position).addScaledVector(new Vector3(...layout.explode), ratio)
+    for (const { layout, group } of this.parts) {
+      group.position.set(...layout.position).addScaledVector(new Vector3(...layout.explode), ratio)
     }
   }
 
   dispose(): void {
+    const materials = new Set<Material>()
     this.root.traverse((object) => {
       if (object instanceof Mesh || object instanceof LineSegments) {
-        ;(object.geometry as BufferGeometry).dispose()
-        ;(object.material as MeshStandardMaterial | LineBasicMaterial).dispose()
+        const { geometry, material } = object as Mesh<BoxGeometry, Material>
+        geometry.dispose()
+        materials.add(material)
       }
     })
+    for (const material of materials) material.dispose()
+  }
+
+  private createPart(layout: PartLayout): Part {
+    const heat = createHeatMaterials()
+    applyHeat(heat, heatColor(null))
+    const meshes = PART_SHAPES[layout.shape](layout.size).build({ ...this.shared, ...heat })
+    const outline = new LineSegments(createOutline(layout.size), this.outlineMaterial)
+    outline.visible = false
+    const group = new Group()
+    group.position.set(...layout.position)
+    group.add(...meshes, outline)
+    return { layout, group, meshes, outline, heat }
   }
 }
 
-function createMesh(layout: PartLayout): PartMesh {
-  const material = new MeshStandardMaterial({
-    color: layout.kind ? heatColor(null) : PASSIVE_COLOR,
-    roughness: 0.55,
-    metalness: 0.2,
-    emissiveIntensity: 0.22,
-  })
-  const mesh = new Mesh<BufferGeometry, MeshStandardMaterial>(createGeometry(layout), material)
-  mesh.position.set(...layout.position)
-  mesh.add(createEdges(mesh.geometry, 0.35))
-  return mesh
-}
-
-function createGeometry({ shape, size }: PartLayout): BufferGeometry {
-  if (shape === 'box') return new BoxGeometry(...size)
-  const [thickness, diameter] = size
-  return new CylinderGeometry(diameter / 2, diameter / 2, thickness, 32).rotateZ(Math.PI / 2)
-}
-
-function createCase(): LineSegments {
-  const box = new BoxGeometry(...CASE_SIZE)
-  const edges = createEdges(box, 0.8)
+function createOutline([width, height, depth]: Vector): EdgesGeometry {
+  const box = new BoxGeometry(
+    width + OUTLINE_MARGIN,
+    height + OUTLINE_MARGIN,
+    depth + OUTLINE_MARGIN,
+  )
+  const edges = new EdgesGeometry(box)
   box.dispose()
   return edges
-}
-
-function createEdges(geometry: BufferGeometry, opacity: number): LineSegments {
-  const material = new LineBasicMaterial({ color: '#8b95a7', transparent: true, opacity })
-  return new LineSegments(new EdgesGeometry(geometry, 30), material)
 }
