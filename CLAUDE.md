@@ -25,9 +25,11 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 - JSON : champs en camelCase, enums en UPPER_SNAKE_CASE, champs inconnus refusés.
 - Changer `TwinState` = changer le C#, `twinState.schema.ts` et `tests/fixtures/twin-state.json` ensemble.
 - Une règle d'analyse renvoie un code et des valeurs ; le texte affiché vit dans `web/`.
+- Travailler sur `dev`. `main` = versions livrées, seulement par pull request (ADR-0003, étapes dans `README.md`).
 
 ## Interdits
 
+- Ne pas pousser ni commiter directement sur `main`.
 - Ne pas donner de droits administrateur à `PcTwin.App`.
 - Ne pas ajouter d'entrée au service sans suivre l'ADR-0002.
 - Ne pas dessiner la 3D en continu : `requestRender()` seulement quand quelque chose change.

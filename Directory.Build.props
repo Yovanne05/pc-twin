@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- The only place for the version: each merge into main releases it. -->
+    <Version>0.1.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
