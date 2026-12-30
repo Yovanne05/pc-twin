@@ -1,0 +1,32 @@
+/* The only place where interface colors are written. */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --text: #1a1a1a;
+  --text-muted: #5b6270;
+  --border: #d5d9e0;
+  --border-input: #7a8290;
+  --primary: #1f4e79;
+  --danger: #b42318;
+  --success: #1e7b34;
+  --warning: #8a5300;
+  --focus-ring: #1f4e79;
+  --radius: 6px;
+  --font-sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1218;
+    --surface: #171b23;
+    --text: #e6e8ec;
+    --text-muted: #a3aab6;
+    --border: #3a4150;
+    --border-input: #6b7385;
+    --primary: #8db8e8;
+    --danger: #ff7a6e;
+    --success: #5fd07a;
+    --warning: #f0b54a;
+    --focus-ring: #8db8e8;
+  }
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PcTwin.Integration.Tests" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <ProjectReference Include="..\PcTwin.Core\PcTwin.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Built by `pnpm build` in web/. -->
+    <None Include="..\..\web\dist\**\*" LinkBase="wwwroot" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

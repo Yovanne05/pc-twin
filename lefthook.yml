@@ -1,0 +1,19 @@
+# Installed by `pnpm install` in web/.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: web-lint
+      root: web/
+      glob: '*.{ts,vue,css,json,html}'
+      run: pnpm lint
+    - name: dotnet-format
+      glob: '*.cs'
+      run: dotnet format whitespace PcTwin.slnx --verify-no-changes --include {staged_files}
+
+pre-push:
+  jobs:
+    - name: web-tests
+      root: web/
+      run: pnpm typecheck && pnpm test
+    - name: dotnet-tests
+      run: dotnet test PcTwin.slnx

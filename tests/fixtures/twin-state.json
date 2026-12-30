@@ -1,0 +1,29 @@
+{
+  "status": "CONNECTED",
+  "snapshot": {
+    "protocolVersion": 1,
+    "capturedAt": "2026-12-30T18:00:00+00:00",
+    "components": [
+      {
+        "id": "/amdcpu/0",
+        "name": "AMD Ryzen 5 5600",
+        "kind": "CPU",
+        "sensors": [
+          { "id": "/amdcpu/0/temperature/2", "name": "Core (Tctl/Tdie)", "kind": "TEMPERATURE", "value": 88.5 },
+          { "id": "/amdcpu/0/load/0", "name": "CPU Total", "kind": "LOAD", "value": 42 }
+        ]
+      },
+      {
+        "id": "/motherboard",
+        "name": "MSI B550-A PRO",
+        "kind": "MOTHERBOARD",
+        "sensors": [
+          { "id": "/lpc/nct6687d/0/fan/0", "name": "CPU Fan", "kind": "FAN", "value": 1250 }
+        ]
+      }
+    ]
+  },
+  "findings": [
+    { "code": "HIGH_TEMPERATURE", "severity": "WARNING", "componentId": "/amdcpu/0", "measuredValue": 88.5, "threshold": 85 }
+  ]
+}

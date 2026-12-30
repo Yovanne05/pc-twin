@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Web
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local data: diagnostics hold serial numbers and user names, never commit them.
+.env
+.env.*
+!.env.example
+*.db
+/exports/
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json

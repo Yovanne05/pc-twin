@@ -1,0 +1,34 @@
+# PC Twin
+
+Avant toute décision technique, appliquer les standards du coffre IA Memory (`30 Standards/Mes standards.md`).
+Les ADR de ce dépôt (`docs/adr/`) priment sur ces standards.
+
+## Contexte
+
+- Application Windows : jumeau 3D du PC, mesures en direct, détection de problèmes. Usage personnel.
+- Données sensibles : un export de diagnostic peut contenir des numéros de série et le nom d'utilisateur. Jamais dans Git, les tests ou les logs.
+- Architecture et chemin d'une mesure : `docs/architecture.md`.
+
+## Commandes
+
+```bash
+dotnet build PcTwin.slnx
+dotnet test PcTwin.slnx
+dotnet format PcTwin.slnx
+pnpm --dir web check                                # lint, types, tests, build
+dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
+```
+
+## Conventions
+
+- Code et commits en anglais, Conventional Commits. Docs et textes affichés en français.
+- JSON : champs en camelCase, enums en UPPER_SNAKE_CASE, champs inconnus refusés.
+- Changer `TwinState` = changer le C#, `twinState.schema.ts` et `tests/fixtures/twin-state.json` ensemble.
+- Une règle d'analyse renvoie un code et des valeurs ; le texte affiché vit dans `web/`.
+
+## Interdits
+
+- Ne pas donner de droits administrateur à `PcTwin.App`.
+- Ne pas ajouter d'entrée au service sans suivre l'ADR-0002.
+- Ne pas dessiner la 3D en continu : `requestRender()` seulement quand quelque chose change.
+- Pas de package dans `Contracts` ni `Core`.
