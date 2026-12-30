@@ -12,6 +12,10 @@ pre-commit:
 
 pre-push:
   jobs:
+    - name: no-direct-push-to-main
+      only:
+        - ref: main
+      run: echo "main only changes through a pull request" && exit 1
     - name: web-tests
       root: web/
       run: pnpm typecheck && pnpm test
