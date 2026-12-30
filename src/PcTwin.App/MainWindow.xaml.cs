@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
@@ -6,6 +7,7 @@ using PcTwin.App.Web;
 
 namespace PcTwin.App;
 
+[SuppressMessage("Design", "CA1001", Justification = "WPF never disposes a window: OnClosed disposes the field.")]
 public partial class MainWindow : Window
 {
     private readonly TwinStateFeed _feed;
