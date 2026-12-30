@@ -1,4 +1,4 @@
-using PcTwin.Storage.Settings;
+using PcTwin.Core.Settings;
 
 namespace PcTwin.App.Settings;
 

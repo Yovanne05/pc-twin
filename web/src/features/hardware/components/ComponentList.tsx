@@ -1,7 +1,6 @@
 import { AppIcon, type IconName } from '@/shared/ui/AppIcon'
 import { cx } from '@/shared/ui/cx'
-import type { ComponentView, LoadView } from '../hardware.mapper'
-import type { ComponentKind, Severity } from '../twinState.schema'
+import type { ComponentKind, ComponentView, LoadView, Severity } from '../models/hardware.model'
 import { ComponentDetails } from './ComponentDetails'
 import styles from './ComponentList.module.css'
 

@@ -1,5 +1,8 @@
 using PcTwin.App.Settings;
-using PcTwin.Storage.Settings;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
+using PcTwin.Integration.Tests.Support;
 
 namespace PcTwin.Integration.Tests.Settings;
 
@@ -21,7 +24,7 @@ public sealed class SettingsControllerTests : IDisposable
             new SettingsFile(_data.Paths).Write(new ServiceSettings(IsHistoryEnabled: true));
             return SettingChange.Idle;
         });
-        var controller = new SettingsController(_data.Paths, program);
+        var controller = CreateController(program);
         var changes = new List<SettingChange>();
         controller.Changed += (_, _) => changes.Add(controller.Read().Change);
 
@@ -34,7 +37,7 @@ public sealed class SettingsControllerTests : IDisposable
     [Fact]
     public async Task ApplyAsync_UserRefuses_KeepsTheOldValue()
     {
-        var controller = new SettingsController(_data.Paths, new FakeProgram(() => SettingChange.Cancelled));
+        var controller = CreateController(new FakeProgram(() => SettingChange.Cancelled));
 
         await controller.ApplyAsync(_turnOn, Ct);
 
@@ -47,7 +50,7 @@ public sealed class SettingsControllerTests : IDisposable
     public async Task ApplyAsync_AskedDuringAnotherChange_IsIgnored()
     {
         var program = new FakeProgram(() => SettingChange.Idle) { Gate = new TaskCompletionSource() };
-        var controller = new SettingsController(_data.Paths, program);
+        var controller = CreateController(program);
         var running = controller.ApplyAsync(_turnOn, Ct);
         await controller.ApplyAsync(_turnOn, Ct);
         program.Gate.SetResult();
@@ -55,6 +58,9 @@ public sealed class SettingsControllerTests : IDisposable
 
         Assert.Equal(1, program.CallCount);
     }
+
+    private SettingsController CreateController(IServiceProgram program) =>
+        new(new SettingsFile(_data.Paths), new HistoryReader(_data.Paths), program);
 
     private sealed class FakeProgram(Func<SettingChange> apply) : IServiceProgram
     {

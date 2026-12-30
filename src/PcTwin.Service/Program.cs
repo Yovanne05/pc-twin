@@ -1,12 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure;
+using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
+using PcTwin.Service.History;
 using PcTwin.Service.Probe;
-using PcTwin.Service.Recording;
 using PcTwin.Service.Sensors;
 using PcTwin.Service.Settings;
 using PcTwin.Service.Streaming;
-using PcTwin.Storage;
-using PcTwin.Storage.Settings;
 
 if (args is ["probe"])
 {
@@ -37,7 +39,13 @@ builder.Services.AddSingleton<ISensorReader>(services =>
 });
 builder.Services.AddSingleton(new SnapshotStreamOptions());
 builder.Services.AddHostedService<SnapshotStreamWorker>();
-builder.Services.AddSingleton(new HistoryRecorderOptions());
+builder.Services.AddSingleton(DataPaths.Default);
+builder.Services.AddSingleton<SettingsFile>();
+builder.Services.AddSingleton<HistoryWriter>();
+builder.Services.AddSingleton(new HistoryRecorderOptions
+{
+    PrepareFolder = () => DataFolderGuard.EnsureCreated(DataPaths.Default),
+});
 builder.Services.AddSingleton<HistoryRecorder>();
 builder.Services.AddHostedService<HistoryRecorderWorker>();
 await builder.Build().RunAsync();

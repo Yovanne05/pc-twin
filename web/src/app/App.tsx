@@ -1,25 +1,24 @@
 import { useMemo, useRef, useState } from 'react'
-import { ComponentList } from '@/features/hardware/components/ComponentList'
-import { FindingList } from '@/features/hardware/components/FindingList'
-import { useTwinState } from '@/features/hardware/useTwinState'
-import { HeatLegend } from '@/features/scene/HeatLegend'
-import { TwinSceneView, type TwinSceneHandle } from '@/features/scene/TwinSceneView'
-import { SettingsPanel } from '@/features/settings/SettingsPanel'
-import { useSettings } from '@/features/settings/useSettings'
+import { useTwinState } from '@/features/hardware/hooks/useTwinState'
+import { HeatLegend } from '@/features/scene/components/HeatLegend'
+import { TwinSceneView, type TwinSceneHandle } from '@/features/scene/components/TwinSceneView'
+import { SettingsPanel } from '@/features/settings/components/SettingsPanel'
+import { useSettings } from '@/features/settings/hooks/useSettings'
 import type { AppBridge } from '@/shared/bridge/appBridge'
-import { AppIcon } from '@/shared/ui/AppIcon'
+import { Button } from '@/shared/ui/Button'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary'
 import styles from './App.module.css'
-import { EmptyState } from './EmptyState'
-import { toPartViews } from './partViews'
-import { StatusBadge } from './StatusBadge'
+import { MeasuresPanel } from './components/MeasuresPanel'
+import { StatusBadge } from './components/StatusBadge'
+import { toPartViews } from './mappers/part.mapper'
 
 export function App({ bridge }: { bridge: AppBridge }) {
-  const { status, components, findings, selected, select } = useTwinState(bridge)
+  const twin = useTwinState(bridge)
   const { settings, change } = useSettings(bridge)
   const [isExploded, setIsExploded] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const sceneRef = useRef<TwinSceneHandle>(null)
+  const { components, selected, select } = twin
   const parts = useMemo(() => toPartViews(components), [components])
 
   return (
@@ -36,36 +35,27 @@ export function App({ bridge }: { bridge: AppBridge }) {
         </ErrorBoundary>
         <header className={styles.toolbar}>
           <h1>PC Twin</h1>
-          <StatusBadge status={status} isDemo={bridge.isDemo} />
-          <button
-            type="button"
-            className={styles.button}
+          <StatusBadge status={twin.status} isDemo={bridge.isDemo} />
+          <Button
+            icon="settings"
             aria-expanded={isSettingsOpen}
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
           >
-            <AppIcon name="settings" />
             Réglages
-          </button>
+          </Button>
         </header>
         <footer className={styles.controls}>
           <HeatLegend />
           <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.button}
-              onClick={() => sceneRef.current?.resetView()}
-            >
-              <AppIcon name="center" />
+            <Button icon="center" onClick={() => sceneRef.current?.resetView()}>
               Recentrer
-            </button>
-            <button
-              type="button"
-              className={styles.button}
+            </Button>
+            <Button
+              icon={isExploded ? 'assemble' : 'explode'}
               onClick={() => setIsExploded(!isExploded)}
             >
-              <AppIcon name={isExploded ? 'assemble' : 'explode'} />
               {isExploded ? 'Remonter le PC' : 'Éclater la vue'}
-            </button>
+            </Button>
           </div>
         </footer>
       </main>
@@ -77,17 +67,8 @@ export function App({ bridge }: { bridge: AppBridge }) {
             onChange={change}
             onClose={() => setIsSettingsOpen(false)}
           />
-        ) : components.length === 0 ? (
-          <EmptyState status={status} />
         ) : (
-          <>
-            <FindingList findings={findings} components={components} onSelect={select} />
-            <ComponentList
-              components={components}
-              selectedId={selected?.id ?? null}
-              onSelect={select}
-            />
-          </>
+          <MeasuresPanel twin={twin} />
         )}
       </aside>
     </div>

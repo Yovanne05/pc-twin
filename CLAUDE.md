@@ -25,8 +25,9 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 
 - Code et commits en anglais, Conventional Commits. Docs et textes affichés en français.
 - JSON : champs en camelCase, enums en UPPER_SNAKE_CASE, champs inconnus refusés.
-- Changer un message (`TwinState`, `SettingsState`) = changer le C#, le `*.schema.ts` et le JSON de `tests/fixtures/` ensemble.
+- Changer un message (`TwinState`, `SettingsState`) = changer le C#, le `*.dto.ts` et le JSON de `tests/fixtures/` ensemble.
 - Une règle d'analyse renvoie un code et des valeurs ; le texte affiché vit dans `web/`.
+- Une feature garde le même nom de dossier dans chaque projet, le web et les tests (ADR-0006).
 - Travailler sur `dev`. `main` = versions livrées, seulement par pull request (ADR-0003, étapes dans `README.md`).
 
 ## Interdits
@@ -37,4 +38,4 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 - Ne pas écrire dans `C:\ProgramData\PcTwin` depuis `PcTwin.App`.
 - Ne pas modifier une migration SQLite déjà livrée : en ajouter une dans `HistoryDatabase`.
 - Ne pas dessiner la 3D en continu : `requestRender()` seulement quand quelque chose change.
-- Pas de package dans `Contracts` ni `Core`.
+- Pas de package dans `Core`.

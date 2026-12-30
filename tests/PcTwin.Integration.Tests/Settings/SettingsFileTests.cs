@@ -1,4 +1,6 @@
-using PcTwin.Storage.Settings;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure.Settings;
+using PcTwin.Integration.Tests.Support;
 
 namespace PcTwin.Integration.Tests.Settings;
 

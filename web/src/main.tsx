@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '@/app/App'
-import { createDemoBridge } from '@/app/demoBridge'
+import { createDemoBridge } from '@/demo/demoBridge'
 import { createWebViewBridge } from '@/shared/bridge/webViewBridge'
 import '@/shared/styles/tokens.css'
 import '@/shared/styles/base.css'

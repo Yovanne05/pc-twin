@@ -1,4 +1,4 @@
-import type { ComponentView, SensorView } from '../hardware.mapper'
+import type { ComponentView, SensorView } from '../models/hardware.model'
 import styles from './ComponentDetails.module.css'
 
 export function ComponentDetails({ component }: { component: ComponentView }) {

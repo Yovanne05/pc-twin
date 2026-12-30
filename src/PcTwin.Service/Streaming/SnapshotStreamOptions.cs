@@ -1,4 +1,4 @@
-using PcTwin.Contracts.Transport;
+using PcTwin.Infrastructure.Transport;
 
 namespace PcTwin.Service.Streaming;
 

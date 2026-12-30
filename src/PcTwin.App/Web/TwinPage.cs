@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
-using PcTwin.Contracts.Transport;
+using PcTwin.Infrastructure.Transport;
 
 namespace PcTwin.App.Web;
 

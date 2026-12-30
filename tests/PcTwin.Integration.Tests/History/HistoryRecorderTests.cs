@@ -1,7 +1,10 @@
 using Microsoft.Data.Sqlite;
-using PcTwin.Service.Recording;
-using PcTwin.Storage.History;
-using PcTwin.Storage.Settings;
+using PcTwin.Core.History;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
+using PcTwin.Integration.Tests.Support;
+using PcTwin.Service.History;
 
 namespace PcTwin.Integration.Tests.History;
 
@@ -129,7 +132,7 @@ public sealed class HistoryRecorderTests : IDisposable
     }
 
     private HistoryRecorder CreateRecorder() => new(
-        _reader, new HistoryRecorderOptions { Paths = _data.Paths, PrepareFolder = _ => { } }, _time);
+        _reader, _settings, new HistoryWriter(_data.Paths), new HistoryRecorderOptions { PrepareFolder = () => { } }, _time);
 
     private void TurnHistory(bool on) => _settings.Write(new ServiceSettings(on));
 

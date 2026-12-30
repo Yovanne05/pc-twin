@@ -1,3 +1,5 @@
+using PcTwin.Core.Twin;
+
 namespace PcTwin.App.Web;
 
 /// <summary>Message from the app to the page.</summary>

@@ -1,9 +1,12 @@
 using System.Windows;
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
-using PcTwin.Contracts.Transport;
+using PcTwin.App.Web;
 using PcTwin.Core.Diagnostics;
-using PcTwin.Storage;
+using PcTwin.Infrastructure;
+using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
+using PcTwin.Infrastructure.Transport;
 
 namespace PcTwin.App;
 
@@ -29,7 +32,8 @@ public partial class App : Application
         }
 
         var feed = new TwinStateFeed(SensorPipe.Name, DiagnosticEngine.CreateDefault());
-        var settings = new SettingsController(DataPaths.Default, new ElevatedServiceProgram());
-        new MainWindow(feed, settings).Show();
+        var settings = new SettingsController(
+            new SettingsFile(DataPaths.Default), new HistoryReader(DataPaths.Default), new ElevatedServiceProgram());
+        new MainWindow(new PageSession(feed, settings)).Show();
     }
 }

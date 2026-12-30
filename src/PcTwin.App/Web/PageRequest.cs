@@ -1,6 +1,6 @@
 using System.Text.Json;
-using PcTwin.Contracts.Transport;
-using PcTwin.Storage.Settings;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure.Transport;
 
 namespace PcTwin.App.Web;
 

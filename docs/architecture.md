@@ -12,17 +12,28 @@ flowchart LR
 
 | Dossier | Rôle | Dépend de |
 |---|---|---|
-| `src/PcTwin.Contracts` | modèle des mesures, format du message, contrôles à la lecture | rien |
-| `src/PcTwin.Core` | règles d'analyse, état envoyé à l'interface | Contracts |
-| `src/PcTwin.Storage` | fichier de réglages, historique SQLite | Contracts |
-| `src/PcTwin.Service` | capteurs, pipe, enregistrement, commandes `probe` et `set` | Contracts, Storage |
-| `src/PcTwin.App` | fenêtre WPF, connexion au service, réglages, page web | Core, Storage |
-| `web/src/features/hardware` | lecture du message, listes et détails | `shared` |
-| `web/src/features/scene` | la 3D | types de `hardware` |
-| `web/src/features/settings` | écran des réglages | `shared` |
+| `src/PcTwin.Core` | modèles et règles : mesures, analyse, résumé par minute, réglages | rien |
+| `src/PcTwin.Infrastructure` | fichiers, SQLite, format du pipe | Core |
+| `src/PcTwin.Service` | programme administrateur : capteurs, pipe, enregistrement, commandes `probe` et `set` | Core, Infrastructure |
+| `src/PcTwin.App` | programme utilisateur : fenêtre, connexion au service, réglages, page web | Core, Infrastructure |
+| `web` | l'interface | |
 | `installer`, `scripts` | création et test de l'installateur | |
+| `tests` | `Unit` : règles pures. `Integration` : vrais fichiers, pipe et base | |
 
-`Contracts` et `Core` ne connaissent ni Windows ni aucune bibliothèque : ils se testent partout.
+`Core` ne connaît ni Windows ni aucune bibliothèque. Une feature porte le **même nom** dans chaque projet : tout ce qui concerne l'historique est dans un dossier `History`.
+
+### Dans `web/src`
+
+| Dossier | Rôle |
+|---|---|
+| `app` | assemble les features : seul endroit où elles se rencontrent |
+| `features/hardware` | mesures et problèmes détectés |
+| `features/scene` | la 3D : `engine` (Three.js) et `components` (React) |
+| `features/settings` | écran des réglages |
+| `shared` | lien avec l'app, boutons, icônes, couleurs |
+| `demo` | fausses données pour `pnpm dev` |
+
+Dans une feature : `dtos` (messages reçus) → `mappers` → `models` (ce que l'écran affiche) → `hooks` → `components`. Les composants ne voient jamais un DTO : ESLint le vérifie.
 
 ## Le chemin d'une mesure
 
@@ -45,6 +56,6 @@ flowchart LR
 ## Ajouter…
 
 - **un réglage** : une valeur dans `ServiceSetting`, son nom dans `SetSettingCommand`, sa propriété dans `ServiceSettings`, puis un `SettingSwitch` dans `SettingsPanel.tsx`.
-- **une règle d'analyse** : une classe dans `Core/Diagnostics/Rules`, son test, une ligne dans `DiagnosticEngine.CreateDefault()`, son texte dans `hardware.mapper.ts`.
-- **un type de composant** : `ComponentKind`, `SensorMapper`, `twinState.schema.ts`, puis une pièce dans `pcLayout.ts` et sa forme dans `partShapes.ts`.
+- **une règle d'analyse** : une classe dans `Core/Diagnostics/Rules`, son test, une ligne dans `DiagnosticEngine.CreateDefault()`, son texte dans `hardwareTexts.ts` et `hardware.mapper.ts`.
+- **un type de composant** : `ComponentKind`, `SensorMapper`, `twinState.dto.ts`, `hardware.model.ts`, puis une pièce dans `pcLayout.ts` et sa forme dans `partShapes.ts`.
 - **une pièce 3D plus détaillée** : sa fonction dans `partShapes.ts`. Les surfaces `heat` et `heatTint` prennent la couleur de la température.

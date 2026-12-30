@@ -1,7 +1,7 @@
 using System.IO.Pipes;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using PcTwin.Contracts.Transport;
+using PcTwin.Infrastructure.Transport;
 using PcTwin.Service.Sensors;
 
 namespace PcTwin.Service.Streaming;

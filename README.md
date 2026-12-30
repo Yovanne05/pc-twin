@@ -90,3 +90,4 @@ git switch dev; git pull; git fetch; git merge origin/main; git push
 - [ADR-0003 : branches et releases](docs/adr/0003-branches-et-releases.md)
 - [ADR-0004 : interface en React](docs/adr/0004-interface-react.md)
 - [ADR-0005 : historique, réglages et installateur](docs/adr/0005-historique-et-reglages.md)
+- [ADR-0006 : organisation du code](docs/adr/0006-organisation-du-code.md)

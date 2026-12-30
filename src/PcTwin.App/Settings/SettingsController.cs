@@ -1,25 +1,23 @@
-using PcTwin.Storage;
-using PcTwin.Storage.History;
-using PcTwin.Storage.Settings;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
 
 namespace PcTwin.App.Settings;
 
 /// <summary>Reads the settings and asks the service program to change them.</summary>
-internal sealed class SettingsController(DataPaths paths, IServiceProgram program)
+internal sealed class SettingsController(SettingsFile settings, HistoryReader history, IServiceProgram program)
 {
-    private readonly SettingsFile _settings = new(paths);
-    private readonly HistoryReader _history = new(paths);
     private SettingChange _lastChange = SettingChange.Idle;
 
     public event EventHandler? Changed;
 
     public SettingsState Read()
     {
-        var history = _history.ReadStatus();
+        var status = history.ReadStatus();
         return new SettingsState(
             program.IsAvailable,
             _lastChange,
-            new HistoryState(_settings.Read().IsHistoryEnabled, history.LastRecordedAt, history.SizeBytes));
+            new HistoryState(settings.Read().IsHistoryEnabled, status.LastRecordedAt, status.SizeBytes));
     }
 
     public async Task ApplyAsync(SetSettingCommand command, CancellationToken ct)

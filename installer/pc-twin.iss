@@ -3,7 +3,7 @@
 #ifndef AppVersion
   #error Run scripts/build-installer.ps1
 #endif
-; Same names in src/PcTwin.Service/Program.cs, src/PcTwin.App/App.xaml.cs and src/PcTwin.Storage/DataPaths.cs.
+; Same names in src/PcTwin.Service/Program.cs, src/PcTwin.App/App.xaml.cs and src/PcTwin.Infrastructure/DataPaths.cs.
 #define ServiceName "PcTwin Sensors"
 #define AppMutexName "PcTwin.App"
 #define DataFolder "{commonappdata}\PcTwin"

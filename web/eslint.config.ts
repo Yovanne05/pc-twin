@@ -3,12 +3,33 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig, type Config } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
-/** Features never depend on each other's components, nor on the app shell. */
-function forbidImports(folder: string, patterns: string[]): Config {
-  return {
-    files: [`src/${folder}/**`],
-    rules: { 'no-restricted-imports': ['error', { patterns }] },
-  }
+/** What each folder must not import. Features only meet in `app`. */
+const FORBIDDEN_IMPORTS: Record<string, string[]> = {
+  'features/hardware': ['@/app/**', '@/features/scene/**', '@/features/settings/**'],
+  'features/scene': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/settings/**',
+    // The scene only knows the models of the hardware.
+    '@/features/hardware/*/*',
+    '!@/features/hardware/models/*',
+  ],
+  'features/settings': ['@/app/**', '@/demo/**', '@/features/hardware/**', '@/features/scene/**'],
+  shared: ['@/app/**', '@/demo/**', '@/features/**'],
+  app: [],
+}
+
+function forbidImports([folder, patterns]: [string, string[]]): Config[] {
+  return [
+    restrict(`src/${folder}/**`, patterns),
+    // The messages of the app stop at the hooks: components only know the models.
+    // The last matching rule wins, so the patterns of the folder are repeated.
+    restrict(`src/${folder}/components/**`, [...patterns, '**/dtos/*']),
+  ]
+}
+
+function restrict(files: string, patterns: string[]): Config {
+  return { files: [files], rules: { 'no-restricted-imports': ['error', { patterns }] } }
 }
 
 export default defineConfig(
@@ -31,12 +52,5 @@ export default defineConfig(
     files: ['src/**/*.spec.{ts,tsx}'],
     rules: { 'max-lines-per-function': 'off' },
   },
-  forbidImports('features/scene', [
-    '@/app/*',
-    '@/features/*/components/*',
-    '@/features/settings/*',
-  ]),
-  forbidImports('features/hardware', ['@/app/*', '@/features/scene/*', '@/features/settings/*']),
-  forbidImports('features/settings', ['@/app/*', '@/features/scene/*', '@/features/hardware/*']),
-  forbidImports('shared', ['@/app/*', '@/features/*']),
+  Object.entries(FORBIDDEN_IMPORTS).flatMap(forbidImports),
 )

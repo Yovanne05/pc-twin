@@ -1,5 +1,5 @@
-using PcTwin.Contracts.Hardware;
 using PcTwin.Core.Diagnostics.Rules;
+using PcTwin.Core.Hardware;
 
 namespace PcTwin.Core.Diagnostics;
 

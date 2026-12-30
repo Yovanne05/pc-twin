@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using PcTwin.Service.Recording;
-using PcTwin.Storage.History;
-using PcTwin.Storage.Settings;
+using PcTwin.Core.Settings;
+using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
+using PcTwin.Integration.Tests.Support;
+using PcTwin.Service.History;
 
 namespace PcTwin.Integration.Tests.History;
 
@@ -14,7 +16,7 @@ public class HistoryRecorderWorkerTests
         using var data = new TemporaryData();
         new SettingsFile(data.Paths).Write(new ServiceSettings(IsHistoryEnabled: true));
         var reader = new StubSensorReader(TimeProvider.System);
-        using var worker = CreateWorker(data, reader, _ => { });
+        using var worker = CreateWorker(data, reader, () => { });
 
         await worker.StartAsync(ct);
         await WaitUntilAsync(() => reader.ReadCount > 0, ct);
@@ -31,7 +33,7 @@ public class HistoryRecorderWorkerTests
         new SettingsFile(data.Paths).Write(new ServiceSettings(IsHistoryEnabled: true));
         var reader = new StubSensorReader(TimeProvider.System);
         var failures = 0;
-        using var worker = CreateWorker(data, reader, _ =>
+        using var worker = CreateWorker(data, reader, () =>
         {
             if (failures++ < 2)
             {
@@ -47,16 +49,16 @@ public class HistoryRecorderWorkerTests
     }
 
     private static HistoryRecorderWorker CreateWorker(
-        TemporaryData data, StubSensorReader reader, Action<PcTwin.Storage.DataPaths> prepareFolder)
+        TemporaryData data, StubSensorReader reader, Action prepareFolder)
     {
         var options = new HistoryRecorderOptions
         {
-            Paths = data.Paths,
             Interval = TimeSpan.FromMilliseconds(20),
             PrepareFolder = prepareFolder,
         };
         return new HistoryRecorderWorker(
-            new HistoryRecorder(reader, options, TimeProvider.System),
+            new HistoryRecorder(
+                reader, new SettingsFile(data.Paths), new HistoryWriter(data.Paths), options, TimeProvider.System),
             options,
             NullLogger<HistoryRecorderWorker>.Instance);
     }

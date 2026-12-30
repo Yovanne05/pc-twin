@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { AppIcon } from '@/shared/ui/AppIcon'
 import { cx } from '@/shared/ui/cx'
-import type { ComponentView, FindingView } from '../hardware.mapper'
+import type { ComponentView, FindingView } from '../models/hardware.model'
 import styles from './FindingList.module.css'
 
 interface FindingListProps {
