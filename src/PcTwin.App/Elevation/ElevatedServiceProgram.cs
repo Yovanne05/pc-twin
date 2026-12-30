@@ -1,33 +1,38 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using PcTwin.Core.Settings;
 
-namespace PcTwin.App.Settings;
+namespace PcTwin.App.Elevation;
 
 /// <summary>
 /// Runs the service program once as administrator, after the user has accepted the Windows prompt.
-/// The app itself never gets these rights (ADR-0005).
+/// The app itself never gets these rights (ADR-0005, ADR-0007).
 /// </summary>
 internal sealed class ElevatedServiceProgram : IServiceProgram
 {
     private const string FileName = "PcTwin.Service.exe";
     private const int CancelledByUser = 1223;
 
+    // Installed: app\ and service\ are side by side.
+    private static readonly string _installedPath =
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "service", FileName));
+
     private readonly string? _path = FindProgram();
 
     public bool IsAvailable => _path is not null;
 
-    public async Task<SettingChange> ApplyAsync(SetSettingCommand command, CancellationToken ct)
+    public bool IsInstalled => _path == _installedPath;
+
+    public async Task<ProgramResult> RunAsync(IReadOnlyList<string> arguments, CancellationToken ct)
     {
         if (_path is null)
         {
-            return SettingChange.Failed;
+            return ProgramResult.Failed;
         }
 
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(_path, command.ToArguments())
+            using var process = Process.Start(new ProcessStartInfo(_path, arguments)
             {
                 UseShellExecute = true,
                 Verb = "runas",
@@ -35,28 +40,27 @@ internal sealed class ElevatedServiceProgram : IServiceProgram
             });
             if (process is null)
             {
-                return SettingChange.Failed;
+                return ProgramResult.Failed;
             }
 
             await process.WaitForExitAsync(ct);
-            return process.ExitCode == 0 ? SettingChange.Idle : SettingChange.Failed;
+            return process.ExitCode == 0 ? ProgramResult.Done : ProgramResult.Failed;
         }
         catch (Win32Exception exception)
         {
-            return exception.NativeErrorCode == CancelledByUser ? SettingChange.Cancelled : SettingChange.Failed;
+            return exception.NativeErrorCode == CancelledByUser ? ProgramResult.Cancelled : ProgramResult.Failed;
         }
     }
 
     private static string? FindProgram()
     {
-        // Installed: app\ and service\ are side by side.
         string[] candidates =
         [
-            Path.Combine(AppContext.BaseDirectory, "..", "service", FileName),
+            _installedPath,
 #if DEBUG
             AppContext.BaseDirectory.Replace("PcTwin.App", "PcTwin.Service", StringComparison.Ordinal) + FileName,
 #endif
         ];
-        return candidates.Select(Path.GetFullPath).FirstOrDefault(File.Exists);
+        return candidates.FirstOrDefault(File.Exists);
     }
 }

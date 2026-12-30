@@ -5,16 +5,35 @@ import tseslint from 'typescript-eslint'
 
 /** What each folder must not import. Features only meet in `app`. */
 const FORBIDDEN_IMPORTS: Record<string, string[]> = {
-  'features/hardware': ['@/app/**', '@/features/scene/**', '@/features/settings/**'],
+  'features/hardware': [
+    '@/app/**',
+    '@/features/scene/**',
+    '@/features/settings/**',
+    '@/features/updates/**',
+  ],
   'features/scene': [
     '@/app/**',
     '@/demo/**',
     '@/features/settings/**',
+    '@/features/updates/**',
     // The scene only knows the models of the hardware.
     '@/features/hardware/*/*',
     '!@/features/hardware/models/*',
   ],
-  'features/settings': ['@/app/**', '@/demo/**', '@/features/hardware/**', '@/features/scene/**'],
+  'features/settings': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/hardware/**',
+    '@/features/scene/**',
+    '@/features/updates/**',
+  ],
+  'features/updates': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/hardware/**',
+    '@/features/scene/**',
+    '@/features/settings/**',
+  ],
   shared: ['@/app/**', '@/demo/**', '@/features/**'],
   app: [],
 }

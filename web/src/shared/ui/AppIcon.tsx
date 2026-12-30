@@ -18,6 +18,7 @@ const PATHS = {
   plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0ZM12 17v4',
   settings:
     'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+  download: 'M12 4v11M7 10.5l5 5 5-5M5 20h14',
   back: 'M19 12H5M11 6l-6 6 6 6',
 } as const
 

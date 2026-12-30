@@ -8,5 +8,8 @@ public sealed record DataPaths(string Folder)
 
     public string Settings => Path.Combine(Folder, "settings.json");
 
+    /// <summary>Holds the installer of the last update.</summary>
+    public string Updates => Path.Combine(Folder, "updates");
+
     public string History => Path.Combine(Folder, "history.db");
 }

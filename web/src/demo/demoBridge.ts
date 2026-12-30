@@ -23,6 +23,9 @@ export function createDemoBridge(): AppBridge {
         return () => settingsListeners.delete(listener)
       }
 
+      // The demo has no version to install.
+      if (type === 'UPDATE') return () => undefined
+
       let tick = 0
       const send = () => listener(createDemoState(tick++))
       send()

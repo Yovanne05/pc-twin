@@ -51,8 +51,31 @@ Name: "{autoprograms}\PC Twin"; Filename: "{app}\app\PcTwin.App.exe"
 [Run]
 ; As the original user: the app must never get the administrator rights of the installer (ADR-0002).
 Filename: "{app}\app\PcTwin.App.exe"; Description: "Lancer PC Twin"; Flags: postinstall nowait skipifsilent runasoriginaluser
+; After an update, Setup was started by an administrator: runasoriginaluser would open the app with those rights.
+; Explorer passes the request to the desktop of the user, which has none.
+Filename: "{win}\explorer.exe"; Parameters: """{app}\app\PcTwin.App.exe"""; Check: IsUpdate; Flags: nowait
 
 [Code]
+{ True when the app started this update: see src/PcTwin.Service/Updates/UpdateInstallerOptions.cs. }
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
+{ Runs before the check of AppMutex, which would cancel a silent install. }
+function InitializeSetup: Boolean;
+var
+  Attempt: Integer;
+begin
+  Attempt := 0;
+  while IsUpdate and CheckForMutexes('{#AppMutexName}') and (Attempt < 60) do
+  begin
+    Sleep(500);
+    Attempt := Attempt + 1;
+  end;
+  Result := True;
+end;
+
 function RunTool(const Tool, Parameters: String): Integer;
 begin
   if not Exec(ExpandConstant('{sys}\') + Tool, Parameters, '', SW_HIDE, ewWaitUntilTerminated, Result) then
@@ -115,6 +138,7 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     Folder := ExpandConstant('{#DataFolder}');
+    DelTree(Folder + '\updates', True, True, True);
     if DirExists(Folder) and (SuppressibleMsgBox('Supprimer aussi l''historique des mesures et les réglages ?',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
       DelTree(Folder, True, True, True);

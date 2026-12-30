@@ -1,14 +1,17 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PcTwin.Core.Settings;
+using PcTwin.Core.Updates;
 using PcTwin.Infrastructure;
 using PcTwin.Infrastructure.History;
 using PcTwin.Infrastructure.Settings;
+using PcTwin.Infrastructure.Updates;
 using PcTwin.Service.History;
 using PcTwin.Service.Probe;
 using PcTwin.Service.Sensors;
 using PcTwin.Service.Settings;
 using PcTwin.Service.Streaming;
+using PcTwin.Service.Updates;
 
 if (args is ["probe"])
 {
@@ -22,9 +25,17 @@ if (SetSettingCommand.TryParse(args) is { } command)
     return SettingsCommandLine.Run(command, DataPaths.Default, Console.Error);
 }
 
+if (UpdateCommand.Matches(args))
+{
+    using var http = GitHubHttp.CreateClient();
+    var options = new UpdateInstallerOptions { PrepareFolder = () => DataFolderGuard.EnsureCreated(DataPaths.Default) };
+    return await new UpdateInstaller(new ReleaseFeed(http), new InstallerDownload(http), options)
+        .RunAsync(DataPaths.Default, AppVersion.Of(typeof(UpdateInstaller).Assembly), Console.Error);
+}
+
 if (args.Length > 0)
 {
-    Console.Error.WriteLine("Commandes : probe, set history on, set history off. Sans commande : lance le service.");
+    Console.Error.WriteLine("Commandes : probe, set history on, set history off, update. Sans commande : lance le service.");
     return 2;
 }
 

@@ -1,11 +1,15 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using PcTwin.Core.Settings;
 using PcTwin.Infrastructure.Transport;
 
 namespace PcTwin.App.Web;
 
-/// <summary>The only thing the page can ask: turn a known setting on or off.</summary>
-internal sealed record PageRequest(PageRequestType Type, ServiceSetting Setting, bool IsEnabled)
+/// <summary>Everything the page can ask: one record per request, and nothing else.</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(SetSettingRequest), "SET_SETTING")]
+[JsonDerivedType(typeof(InstallUpdateRequest), "INSTALL_UPDATE")]
+internal abstract record PageRequest
 {
     /// <summary>Null when the message is anything else: it comes from a web page, so nothing is assumed.</summary>
     public static PageRequest? TryParse(string json)
@@ -14,14 +18,14 @@ internal sealed record PageRequest(PageRequestType Type, ServiceSetting Setting,
         {
             return JsonSerializer.Deserialize<PageRequest>(json, WireJson.Options);
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
+            // NotSupportedException: the type is missing.
             return null;
         }
     }
 }
 
-internal enum PageRequestType
-{
-    SetSetting,
-}
+internal sealed record SetSettingRequest(ServiceSetting Setting, bool IsEnabled) : PageRequest;
+
+internal sealed record InstallUpdateRequest : PageRequest;

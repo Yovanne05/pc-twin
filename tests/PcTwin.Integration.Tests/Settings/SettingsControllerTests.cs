@@ -1,3 +1,4 @@
+using PcTwin.App.Elevation;
 using PcTwin.App.Settings;
 using PcTwin.Core.Settings;
 using PcTwin.Infrastructure.History;
@@ -19,10 +20,10 @@ public sealed class SettingsControllerTests : IDisposable
     [Fact]
     public async Task ApplyAsync_UserAccepts_ShowsTheNewValue()
     {
-        var program = new FakeProgram(() =>
+        var program = new FakeServiceProgram(() =>
         {
             new SettingsFile(_data.Paths).Write(new ServiceSettings(IsHistoryEnabled: true));
-            return SettingChange.Idle;
+            return ProgramResult.Done;
         });
         var controller = CreateController(program);
         var changes = new List<SettingChange>();
@@ -37,7 +38,7 @@ public sealed class SettingsControllerTests : IDisposable
     [Fact]
     public async Task ApplyAsync_UserRefuses_KeepsTheOldValue()
     {
-        var controller = CreateController(new FakeProgram(() => SettingChange.Cancelled));
+        var controller = CreateController(new FakeServiceProgram(() => ProgramResult.Cancelled));
 
         await controller.ApplyAsync(_turnOn, Ct);
 
@@ -49,7 +50,7 @@ public sealed class SettingsControllerTests : IDisposable
     [Fact]
     public async Task ApplyAsync_AskedDuringAnotherChange_IsIgnored()
     {
-        var program = new FakeProgram(() => SettingChange.Idle) { Gate = new TaskCompletionSource() };
+        var program = new FakeServiceProgram(() => ProgramResult.Done) { Gate = new TaskCompletionSource() };
         var controller = CreateController(program);
         var running = controller.ApplyAsync(_turnOn, Ct);
         await controller.ApplyAsync(_turnOn, Ct);
@@ -61,24 +62,4 @@ public sealed class SettingsControllerTests : IDisposable
 
     private SettingsController CreateController(IServiceProgram program) =>
         new(new SettingsFile(_data.Paths), new HistoryReader(_data.Paths), program);
-
-    private sealed class FakeProgram(Func<SettingChange> apply) : IServiceProgram
-    {
-        public bool IsAvailable => true;
-
-        public int CallCount { get; private set; }
-
-        public TaskCompletionSource? Gate { get; init; }
-
-        public async Task<SettingChange> ApplyAsync(SetSettingCommand command, CancellationToken ct)
-        {
-            CallCount++;
-            if (Gate is not null)
-            {
-                await Gate.Task;
-            }
-
-            return apply();
-        }
-    }
 }

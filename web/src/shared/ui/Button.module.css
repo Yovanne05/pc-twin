@@ -10,6 +10,10 @@
   font-size: 0.875rem;
 }
 
-.button:hover {
+.button:hover:enabled {
   background: var(--surface);
+}
+
+.button:disabled {
+  opacity: 0.6;
 }

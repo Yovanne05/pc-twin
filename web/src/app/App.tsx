@@ -4,6 +4,8 @@ import { HeatLegend } from '@/features/scene/components/HeatLegend'
 import { TwinSceneView, type TwinSceneHandle } from '@/features/scene/components/TwinSceneView'
 import { SettingsPanel } from '@/features/settings/components/SettingsPanel'
 import { useSettings } from '@/features/settings/hooks/useSettings'
+import { UpdateNotice } from '@/features/updates/components/UpdateNotice'
+import { useUpdate } from '@/features/updates/hooks/useUpdate'
 import type { AppBridge } from '@/shared/bridge/appBridge'
 import { Button } from '@/shared/ui/Button'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary'
@@ -15,6 +17,7 @@ import { toPartViews } from './mappers/part.mapper'
 export function App({ bridge }: { bridge: AppBridge }) {
   const twin = useTwinState(bridge)
   const { settings, change } = useSettings(bridge)
+  const { update, install } = useUpdate(bridge)
   const [isExploded, setIsExploded] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const sceneRef = useRef<TwinSceneHandle>(null)
@@ -61,6 +64,7 @@ export function App({ bridge }: { bridge: AppBridge }) {
       </main>
 
       <aside className={styles.panel} aria-label={isSettingsOpen ? 'Réglages' : 'Mesures'}>
+        <UpdateNotice update={update} onInstall={install} />
         {isSettingsOpen ? (
           <SettingsPanel
             settings={settings}

@@ -1,21 +1,24 @@
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
+using PcTwin.App.Updates;
 using PcTwin.Core.Settings;
 using PcTwin.Core.Twin;
 
 namespace PcTwin.App.Web;
 
 /// <summary>Keeps the page up to date and applies what it asks for.</summary>
-internal sealed class PageSession(TwinStateFeed feed, SettingsController settings)
+internal sealed class PageSession(TwinStateFeed feed, SettingsController settings, UpdateController updates)
 {
     private static readonly TimeSpan _settingsRefresh = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _updateCheck = TimeSpan.FromDays(1);
 
     /// <summary>Runs until the window closes.</summary>
     public async Task RunAsync(TwinPage page, CancellationToken ct)
     {
         page.RequestReceived += async (_, request) => await ApplyAsync(request, ct);
         settings.Changed += (_, _) => ShowSettings(page);
-        await Task.WhenAll(ShowTwinAsync(page, ct), ShowSettingsAsync(page, ct));
+        updates.Changed += (_, _) => page.Show(PageMessageType.Update, updates.State);
+        await Task.WhenAll(ShowTwinAsync(page, ct), ShowSettingsAsync(page, ct), CheckUpdatesAsync(ct));
     }
 
     private async Task ShowTwinAsync(TwinPage page, CancellationToken ct)
@@ -37,13 +40,28 @@ internal sealed class PageSession(TwinStateFeed feed, SettingsController setting
         while (await timer.WaitForNextTickAsync(ct));
     }
 
+    private async Task CheckUpdatesAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(_updateCheck);
+        do
+        {
+            await updates.CheckAsync(ct);
+        }
+        while (await timer.WaitForNextTickAsync(ct));
+    }
+
     private void ShowSettings(TwinPage page) => page.Show(PageMessageType.Settings, settings.Read());
 
     private async Task ApplyAsync(PageRequest request, CancellationToken ct)
     {
         try
         {
-            await settings.ApplyAsync(new SetSettingCommand(request.Setting, request.IsEnabled), ct);
+            await (request switch
+            {
+                SetSettingRequest set => settings.ApplyAsync(new SetSettingCommand(set.Setting, set.IsEnabled), ct),
+                InstallUpdateRequest => updates.InstallAsync(ct),
+                _ => throw new InvalidOperationException($"No action for {request.GetType().Name}."),
+            });
         }
         catch (OperationCanceledException)
         {

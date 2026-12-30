@@ -1,12 +1,16 @@
 using System.Windows;
+using PcTwin.App.Elevation;
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
+using PcTwin.App.Updates;
 using PcTwin.App.Web;
 using PcTwin.Core.Diagnostics;
+using PcTwin.Core.Updates;
 using PcTwin.Infrastructure;
 using PcTwin.Infrastructure.History;
 using PcTwin.Infrastructure.Settings;
 using PcTwin.Infrastructure.Transport;
+using PcTwin.Infrastructure.Updates;
 
 namespace PcTwin.App;
 
@@ -32,8 +36,12 @@ public partial class App : Application
         }
 
         var feed = new TwinStateFeed(SensorPipe.Name, DiagnosticEngine.CreateDefault());
+        var program = new ElevatedServiceProgram();
         var settings = new SettingsController(
-            new SettingsFile(DataPaths.Default), new HistoryReader(DataPaths.Default), new ElevatedServiceProgram());
-        new MainWindow(new PageSession(feed, settings)).Show();
+            new SettingsFile(DataPaths.Default), new HistoryReader(DataPaths.Default), program);
+        var updates = new UpdateController(
+            new ReleaseFeed(GitHubHttp.CreateClient()), program, AppVersion.Of(typeof(App).Assembly));
+        updates.InstallerStarted += (_, _) => Shutdown();
+        new MainWindow(new PageSession(feed, settings, updates)).Show();
     }
 }

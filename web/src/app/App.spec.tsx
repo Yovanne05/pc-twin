@@ -5,6 +5,7 @@ import { createFakeBridge } from '@/test/fakeBridge'
 // Same files as the C# contract tests.
 import settingsFixture from '../../../tests/fixtures/settings-state.json'
 import twinFixture from '../../../tests/fixtures/twin-state.json'
+import updateFixture from '../../../tests/fixtures/update-state.json'
 import { App } from './App'
 
 function setup() {
@@ -73,5 +74,22 @@ describe('App', () => {
     receive('SETTINGS', { ...settingsFixture, change: 'CANCELLED' })
     expect(screen.getByText(/Autorisation refusée/)).toBeDefined()
     expect(toggle.hasAttribute('disabled')).toBe(false)
+  })
+
+  it('offers an update, asks the app to install it, and allows a retry after a refusal', async () => {
+    const { receive, send, user } = setup()
+    expect(screen.queryByRole('button', { name: 'Mettre à jour' })).toBeNull()
+
+    receive('UPDATE', updateFixture)
+    expect(screen.getByText('Version 0.3.0 disponible')).toBeDefined()
+    await user.click(screen.getByRole('button', { name: 'Mettre à jour' }))
+    expect(send).toHaveBeenCalledExactlyOnceWith({ type: 'INSTALL_UPDATE' })
+
+    receive('UPDATE', { ...updateFixture, status: 'INSTALLING' })
+    expect(screen.getByRole('button', { name: 'Mise à jour…' }).hasAttribute('disabled')).toBe(true)
+
+    receive('UPDATE', { ...updateFixture, status: 'CANCELLED' })
+    expect(screen.getByText(/Autorisation refusée/)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Mettre à jour' })).toBeDefined()
   })
 })

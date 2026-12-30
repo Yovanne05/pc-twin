@@ -1,3 +1,4 @@
+using PcTwin.App.Elevation;
 using PcTwin.Core.Settings;
 using PcTwin.Infrastructure.History;
 using PcTwin.Infrastructure.Settings;
@@ -32,13 +33,20 @@ internal sealed class SettingsController(SettingsFile settings, HistoryReader hi
         var result = SettingChange.Failed;
         try
         {
-            result = await program.ApplyAsync(command, ct);
+            result = ToChange(await program.RunAsync(command.ToArguments(), ct));
         }
         finally
         {
             SetLastChange(result);
         }
     }
+
+    private static SettingChange ToChange(ProgramResult result) => result switch
+    {
+        ProgramResult.Done => SettingChange.Idle,
+        ProgramResult.Cancelled => SettingChange.Cancelled,
+        _ => SettingChange.Failed,
+    };
 
     private void SetLastChange(SettingChange change)
     {

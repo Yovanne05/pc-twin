@@ -4,7 +4,9 @@
 flowchart LR
   S["PcTwin.Service<br/>administrateur<br/>lit les capteurs"] -- "named pipe, sens unique" --> A["PcTwin.App<br/>utilisateur normal<br/>analyse les mesures"]
   A -- "messages WebView2" --> W["web<br/>React + Three.js<br/>affiche"]
-  W -. "SET_SETTING, seule demande possible" .-> A
+  W -. "SET_SETTING, INSTALL_UPDATE" .-> A
+  G[("GitHub<br/>releases")] -- "dernière version" --> A
+  G -- "installateur, commande update" --> S
   S -- "écrit" --> D[("ProgramData<br/>réglages, historique")]
   D -- "lecture seule" --> A
   A -. "set history on/off<br/>après autorisation Windows" .-> D
@@ -12,10 +14,10 @@ flowchart LR
 
 | Dossier | Rôle | Dépend de |
 |---|---|---|
-| `src/PcTwin.Core` | modèles et règles : mesures, analyse, résumé par minute, réglages | rien |
-| `src/PcTwin.Infrastructure` | fichiers, SQLite, format du pipe | Core |
-| `src/PcTwin.Service` | programme administrateur : capteurs, pipe, enregistrement, commandes `probe` et `set` | Core, Infrastructure |
-| `src/PcTwin.App` | programme utilisateur : fenêtre, connexion au service, réglages, page web | Core, Infrastructure |
+| `src/PcTwin.Core` | modèles et règles : mesures, analyse, résumé par minute, réglages, versions | rien |
+| `src/PcTwin.Infrastructure` | fichiers, SQLite, format du pipe, releases GitHub | Core |
+| `src/PcTwin.Service` | programme administrateur : capteurs, pipe, enregistrement, commandes `probe`, `set` et `update` | Core, Infrastructure |
+| `src/PcTwin.App` | programme utilisateur : fenêtre, connexion au service, réglages, mises à jour, page web | Core, Infrastructure |
 | `web` | l'interface | |
 | `installer`, `scripts` | création et test de l'installateur | |
 | `tests` | `Unit` : règles pures. `Integration` : vrais fichiers, pipe et base | |
@@ -30,6 +32,7 @@ flowchart LR
 | `features/hardware` | mesures et problèmes détectés |
 | `features/scene` | la 3D : `engine` (Three.js) et `components` (React) |
 | `features/settings` | écran des réglages |
+| `features/updates` | annonce d'une nouvelle version |
 | `shared` | lien avec l'app, boutons, icônes, couleurs |
 | `demo` | fausses données pour `pnpm dev` |
 
@@ -52,6 +55,13 @@ Dans une feature : `dtos` (messages reçus) → `mappers` → `models` (ce que l
 3. `SettingsCommandLine` écrit `settings.json`, dans un dossier réservé aux administrateurs.
 4. `HistoryRecorder` relit ce fichier toutes les 5 secondes et commence ou arrête l'enregistrement.
 5. L'app relit l'état et l'envoie à la page : l'interrupteur ne bouge qu'à ce moment-là.
+
+## Le chemin d'une mise à jour
+
+1. `UpdateController` demande la dernière version à GitHub (`ReleaseFeed`), et la page affiche **Mettre à jour**.
+2. Au clic, `ElevatedServiceProgram` lance le programme du service avec `update`. Windows demande l'autorisation.
+3. `UpdateInstaller` télécharge l'installateur, contrôle son empreinte et le lance.
+4. L'app se ferme, l'installateur remplace les fichiers, puis la rouvre.
 
 ## Ajouter…
 

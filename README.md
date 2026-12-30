@@ -51,6 +51,10 @@ pnpm --dir web check    # lint, types, tests, build
 
 Dans l'app : **Réglages**, puis **Historique des mesures**. Windows demande une autorisation, et le service enregistre ensuite dès l'allumage du PC. Les données restent dans `C:\ProgramData\PcTwin\history.db`.
 
+## Mettre à jour
+
+Quand une version plus récente est publiée, l'app installée affiche **Mettre à jour**. Windows demande une autorisation, puis PC Twin se ferme, se met à jour et se rouvre. Les réglages et l'historique sont gardés.
+
 ## Créer l'installateur
 
 Avec [Inno Setup 6](https://jrsoftware.org/isinfo.php) :
@@ -91,3 +95,4 @@ git switch dev; git pull; git fetch; git merge origin/main; git push
 - [ADR-0004 : interface en React](docs/adr/0004-interface-react.md)
 - [ADR-0005 : historique, réglages et installateur](docs/adr/0005-historique-et-reglages.md)
 - [ADR-0006 : organisation du code](docs/adr/0006-organisation-du-code.md)
+- [ADR-0007 : mises à jour depuis l'app](docs/adr/0007-mises-a-jour.md)
