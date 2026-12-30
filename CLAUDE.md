@@ -12,6 +12,7 @@ Les ADR de ce dépôt (`docs/adr/`) priment sur ces standards.
 ## Commandes
 
 ```bash
+.\start.ps1                                         # compile et lance tout (PowerShell)
 dotnet build PcTwin.slnx
 dotnet test PcTwin.slnx
 dotnet format PcTwin.slnx

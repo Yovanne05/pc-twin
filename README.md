@@ -18,11 +18,13 @@ Les trois dernières lignes disent si les températures CPU/GPU et les ventilate
 
 ## Lancer l'application
 
+Dans un terminal **normal** :
+
 ```powershell
-pnpm --dir web install; pnpm --dir web build     # l'interface
-dotnet run --project src/PcTwin.Service          # terminal administrateur : les capteurs
-dotnet run --project src/PcTwin.App              # terminal normal : la fenêtre
+.\start.ps1
 ```
+
+Le script compile tout, ouvre la fenêtre et demande les droits administrateur pour les capteurs seulement. Fermer la fenêtre arrête aussi les capteurs.
 
 ## Travailler sur l'interface seule
 
