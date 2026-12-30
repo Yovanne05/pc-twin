@@ -4,6 +4,7 @@
     <Project Path="src/PcTwin.Contracts/PcTwin.Contracts.csproj" />
     <Project Path="src/PcTwin.Core/PcTwin.Core.csproj" />
     <Project Path="src/PcTwin.Service/PcTwin.Service.csproj" />
+    <Project Path="src/PcTwin.Storage/PcTwin.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PcTwin.Core.Tests/PcTwin.Core.Tests.csproj" />

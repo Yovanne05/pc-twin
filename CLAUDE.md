@@ -32,6 +32,8 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 
 - Ne pas pousser ni commiter directement sur `main`.
 - Ne pas donner de droits administrateur à `PcTwin.App`.
-- Ne pas ajouter d'entrée au service sans suivre l'ADR-0002.
+- Ne pas ajouter d'entrée au service sans suivre l'ADR-0002 et l'ADR-0005.
+- Ne pas écrire dans `C:\ProgramData\PcTwin` depuis `PcTwin.App`.
+- Ne pas modifier une migration SQLite déjà livrée : en ajouter une dans `HistoryDatabase`.
 - Ne pas dessiner la 3D en continu : `requestRender()` seulement quand quelque chose change.
 - Pas de package dans `Contracts` ni `Core`.

@@ -9,5 +9,6 @@
     <PackageReference Include="LibreHardwareMonitorLib" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
     <ProjectReference Include="..\PcTwin.Contracts\PcTwin.Contracts.csproj" />
+    <ProjectReference Include="..\PcTwin.Storage\PcTwin.Storage.csproj" />
   </ItemGroup>
 </Project>
