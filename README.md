@@ -45,6 +45,10 @@ dotnet test PcTwin.slnx
 pnpm --dir web check    # lint, types, tests, build
 ```
 
+## Activer l'historique
+
+Dans l'app : **Réglages**, puis **Historique des mesures**. Windows demande une autorisation, et le service enregistre ensuite dès l'allumage du PC. Les données restent dans `C:\ProgramData\PcTwin\history.db`.
+
 ## Livrer une version
 
 On développe sur `dev`. `main` contient ce qui est livré : chaque fusion dans `main` publie une release GitHub.

@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeBridge } from '@/test/fakeBridge'
-// Same file as the C# contract tests.
+// Same files as the C# contract tests.
+import settingsFixture from '../../../tests/fixtures/settings-state.json'
 import twinFixture from '../../../tests/fixtures/twin-state.json'
 import { App } from './App'
 
@@ -48,5 +49,29 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: /Attention/ }))
 
     expect(screen.getByText('Core (Tctl/Tdie)')).toBeDefined()
+  })
+
+  it('asks the app to turn the history off, and waits for its answer', async () => {
+    const { receive, send, user } = setup()
+    receive('SETTINGS', settingsFixture)
+    await user.click(screen.getByRole('button', { name: 'Réglages' }))
+    const toggle = screen.getByRole('switch', { name: 'Historique des mesures' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+
+    await user.click(toggle)
+
+    expect(send).toHaveBeenCalledExactlyOnceWith({
+      type: 'SET_SETTING',
+      setting: 'HISTORY',
+      isEnabled: false,
+    })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+
+    receive('SETTINGS', { ...settingsFixture, change: 'PENDING' })
+    expect(toggle.hasAttribute('disabled')).toBe(true)
+
+    receive('SETTINGS', { ...settingsFixture, change: 'CANCELLED' })
+    expect(screen.getByText(/Autorisation refusée/)).toBeDefined()
+    expect(toggle.hasAttribute('disabled')).toBe(false)
   })
 })

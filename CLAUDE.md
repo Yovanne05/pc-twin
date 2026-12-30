@@ -24,7 +24,7 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 
 - Code et commits en anglais, Conventional Commits. Docs et textes affichés en français.
 - JSON : champs en camelCase, enums en UPPER_SNAKE_CASE, champs inconnus refusés.
-- Changer `TwinState` = changer le C#, `twinState.schema.ts` et `tests/fixtures/twin-state.json` ensemble.
+- Changer un message (`TwinState`, `SettingsState`) = changer le C#, le `*.schema.ts` et le JSON de `tests/fixtures/` ensemble.
 - Une règle d'analyse renvoie un code et des valeurs ; le texte affiché vit dans `web/`.
 - Travailler sur `dev`. `main` = versions livrées, seulement par pull request (ADR-0003, étapes dans `README.md`).
 

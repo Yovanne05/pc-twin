@@ -4,6 +4,8 @@ import { FindingList } from '@/features/hardware/components/FindingList'
 import { useTwinState } from '@/features/hardware/useTwinState'
 import { HeatLegend } from '@/features/scene/HeatLegend'
 import { TwinSceneView, type TwinSceneHandle } from '@/features/scene/TwinSceneView'
+import { SettingsPanel } from '@/features/settings/SettingsPanel'
+import { useSettings } from '@/features/settings/useSettings'
 import type { AppBridge } from '@/shared/bridge/appBridge'
 import { AppIcon } from '@/shared/ui/AppIcon'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary'
@@ -14,7 +16,9 @@ import { StatusBadge } from './StatusBadge'
 
 export function App({ bridge }: { bridge: AppBridge }) {
   const { status, components, findings, selected, select } = useTwinState(bridge)
+  const { settings, change } = useSettings(bridge)
   const [isExploded, setIsExploded] = useState(false)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const sceneRef = useRef<TwinSceneHandle>(null)
   const parts = useMemo(() => toPartViews(components), [components])
 
@@ -33,6 +37,15 @@ export function App({ bridge }: { bridge: AppBridge }) {
         <header className={styles.toolbar}>
           <h1>PC Twin</h1>
           <StatusBadge status={status} isDemo={bridge.isDemo} />
+          <button
+            type="button"
+            className={styles.button}
+            aria-expanded={isSettingsOpen}
+            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+          >
+            <AppIcon name="settings" />
+            Réglages
+          </button>
         </header>
         <footer className={styles.controls}>
           <HeatLegend />
@@ -57,8 +70,14 @@ export function App({ bridge }: { bridge: AppBridge }) {
         </footer>
       </main>
 
-      <aside className={styles.panel} aria-label="Mesures">
-        {components.length === 0 ? (
+      <aside className={styles.panel} aria-label={isSettingsOpen ? 'Réglages' : 'Mesures'}>
+        {isSettingsOpen ? (
+          <SettingsPanel
+            settings={settings}
+            onChange={change}
+            onClose={() => setIsSettingsOpen(false)}
+          />
+        ) : components.length === 0 ? (
           <EmptyState status={status} />
         ) : (
           <>
