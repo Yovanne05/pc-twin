@@ -83,6 +83,6 @@ jobs:
       - run: dotnet restore PcTwin.slnx
       - run: dotnet build PcTwin.slnx --no-restore --configuration Release
       - run: dotnet format PcTwin.slnx --no-restore --verify-no-changes
-      - run: dotnet test PcTwin.slnx --no-build --configuration Release
+      - run: dotnet test --solution PcTwin.slnx --no-build --configuration Release
       # No sensor on a CI machine, but proves that the library loads and the report is written.
       - run: dotnet run --project src/PcTwin.Service --no-build --configuration Release -- probe

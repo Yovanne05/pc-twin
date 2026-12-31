@@ -14,7 +14,7 @@ Les ADR de ce dépôt (`docs/adr/`) priment sur ces standards.
 ```bash
 .\start.ps1                                         # compile et lance tout (PowerShell)
 dotnet build PcTwin.slnx
-dotnet test PcTwin.slnx
+dotnet test --solution PcTwin.slnx
 dotnet format PcTwin.slnx
 pnpm --dir web check                                # lint, types, tests, build
 dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs

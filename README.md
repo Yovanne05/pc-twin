@@ -43,7 +43,7 @@ $env:PCTWIN_DEV_SERVER = "http://localhost:5173"; dotnet run --project src/PcTwi
 ## Tester
 
 ```powershell
-dotnet test PcTwin.slnx
+dotnet test --solution PcTwin.slnx
 pnpm --dir web check    # lint, types, tests, build
 ```
 

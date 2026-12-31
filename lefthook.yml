@@ -20,4 +20,4 @@ pre-push:
       root: web/
       run: pnpm typecheck && pnpm test
     - name: dotnet-tests
-      run: dotnet test PcTwin.slnx
+      run: dotnet test --solution PcTwin.slnx
