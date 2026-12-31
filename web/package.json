@@ -2,7 +2,7 @@
   "name": "pc-twin-web",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@10.34.11",
   "engines": {
     "node": ">=24"
   },

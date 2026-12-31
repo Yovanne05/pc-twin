@@ -13,38 +13,39 @@ public class SensorStreamTests
 {
     private readonly string _pipeName = $"PcTwin.Tests.{Guid.NewGuid():N}";
 
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
     [Fact(Timeout = 30_000)]
     public async Task ReadAllAsync_ServiceRunning_ReceivesAnalyzedStates()
     {
+        var ct = TestContext.Current.CancellationToken;
         using var worker = CreateWorker();
-        await worker.StartAsync(Ct);
+        await worker.StartAsync(ct);
 
-        var state = await FirstAsync(ConnectionStatus.Connected);
+        var state = await FirstAsync(ConnectionStatus.Connected, ct);
 
         Assert.Equal("Fake CPU", state.Snapshot?.Components[0].Name);
         Assert.Equal(FindingSeverity.Critical, Assert.Single(state.Findings).Severity);
-        await worker.StopAsync(Ct);
+        await worker.StopAsync(ct);
     }
 
     [Fact(Timeout = 30_000)]
     public async Task ReadAllAsync_AppRestarted_ConnectsAgain()
     {
+        var ct = TestContext.Current.CancellationToken;
         using var worker = CreateWorker();
-        await worker.StartAsync(Ct);
+        await worker.StartAsync(ct);
 
-        await FirstAsync(ConnectionStatus.Connected);
-        var second = await FirstAsync(ConnectionStatus.Connected);
+        await FirstAsync(ConnectionStatus.Connected, ct);
+        var second = await FirstAsync(ConnectionStatus.Connected, ct);
 
         Assert.NotNull(second.Snapshot);
-        await worker.StopAsync(Ct);
+        await worker.StopAsync(ct);
     }
 
     [Fact(Timeout = 30_000)]
     public async Task ReadAllAsync_ServiceStopped_ReportsDisconnected()
     {
-        var state = await FirstAsync(ConnectionStatus.Disconnected);
+        var ct = TestContext.Current.CancellationToken;
+        var state = await FirstAsync(ConnectionStatus.Disconnected, ct);
 
         Assert.Null(state.Snapshot);
     }
@@ -52,12 +53,13 @@ public class SensorStreamTests
     [Fact]
     public async Task Connect_ClientAsksToWrite_IsRefused()
     {
+        var ct = TestContext.Current.CancellationToken;
         using var worker = CreateWorker();
-        await worker.StartAsync(Ct);
+        await worker.StartAsync(ct);
         await using var client = new NamedPipeClientStream(".", _pipeName, PipeDirection.Out);
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => client.ConnectAsync(5_000, Ct));
-        await worker.StopAsync(Ct);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => client.ConnectAsync(5_000, ct));
+        await worker.StopAsync(ct);
     }
 
     [Fact]
@@ -73,10 +75,10 @@ public class SensorStreamTests
         new SnapshotStreamOptions { PipeName = _pipeName, Interval = TimeSpan.FromMilliseconds(50) },
         NullLogger<SnapshotStreamWorker>.Instance);
 
-    private async Task<TwinState> FirstAsync(ConnectionStatus status)
+    private async Task<TwinState> FirstAsync(ConnectionStatus status, CancellationToken ct)
     {
         var feed = new TwinStateFeed(_pipeName, DiagnosticEngine.CreateDefault());
-        await foreach (var state in feed.ReadAllAsync(Ct))
+        await foreach (var state in feed.ReadAllAsync(ct))
         {
             if (state.Status == status)
             {
