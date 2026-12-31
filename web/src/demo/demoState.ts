@@ -1,5 +1,5 @@
 import type { TwinState } from '@/features/hardware/dtos/twinState.dto'
-import type { ComponentKind, SensorKind } from '@/features/hardware/models/hardware.model'
+import type { ComponentKind, SensorKind, Severity } from '@/features/hardware/models/hardware.model'
 
 /** Made-up but plausible PC, to work on the interface in a browser without the desktop app. */
 export function createDemoState(tick: number): TwinState {
@@ -34,19 +34,23 @@ export function createDemoState(tick: number): TwinState {
         ]),
       ],
     },
-    findings:
-      cpuTemperature >= 85
-        ? [
-            {
-              code: 'HIGH_TEMPERATURE',
-              severity: 'WARNING',
-              componentId: 'demo/CPU',
-              measuredValue: cpuTemperature,
-              threshold: 85,
-            },
-          ]
-        : [],
+    findings: [
+      ...(cpuTemperature >= 85
+        ? [demoFinding('HIGH_TEMPERATURE', 'WARNING', 'CPU', cpuTemperature, 85)]
+        : []),
+      demoFinding('LOW_REFRESH_RATE', 'INFO', 'GPU', 60, 240),
+    ],
   }
+}
+
+function demoFinding(
+  code: string,
+  severity: Severity,
+  kind: ComponentKind,
+  measuredValue: number,
+  threshold: number,
+) {
+  return { code, severity, componentId: `demo/${kind}`, measuredValue, threshold }
 }
 
 function demoComponent(kind: ComponentKind, name: string, sensors: [SensorKind, string, number][]) {

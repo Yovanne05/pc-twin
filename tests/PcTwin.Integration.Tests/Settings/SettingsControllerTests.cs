@@ -60,6 +60,40 @@ public sealed class SettingsControllerTests : IDisposable
         Assert.Equal(1, program.CallCount);
     }
 
+    [Fact]
+    public void SetHeatAlert_TurnedOff_IsRememberedWithoutTheWindowsPrompt()
+    {
+        var program = new FakeServiceProgram(() => ProgramResult.Done);
+        var controller = CreateController(program);
+        Assert.True(controller.Read().IsHeatAlertEnabled);
+
+        controller.SetHeatAlert(false);
+
+        Assert.False(CreateController(program).Read().IsHeatAlertEnabled);
+        Assert.Equal(0, program.CallCount);
+    }
+
+    [Fact]
+    public void SetHeatAlert_FolderUnavailable_IsReported()
+    {
+        // A file where the preferences expect a folder.
+        var blocked = Path.Combine(_data.Paths.Folder, "blocked");
+        File.WriteAllText(blocked, "");
+        var controller = new SettingsController(
+            new SettingsFile(_data.Paths),
+            new PreferencesFile(blocked),
+            new HistoryReader(_data.Paths),
+            new FakeServiceProgram(() => ProgramResult.Done));
+
+        controller.SetHeatAlert(false);
+
+        Assert.Equal(SettingChange.Failed, controller.Read().Change);
+    }
+
     private SettingsController CreateController(IServiceProgram program) =>
-        new(new SettingsFile(_data.Paths), new HistoryReader(_data.Paths), program);
+        new(
+            new SettingsFile(_data.Paths),
+            new PreferencesFile(_data.Paths.Folder),
+            new HistoryReader(_data.Paths),
+            program);
 }

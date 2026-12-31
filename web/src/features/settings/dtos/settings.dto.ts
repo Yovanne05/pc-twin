@@ -10,11 +10,18 @@ export const settingsStateSchema = z.strictObject({
     lastRecordedAt: z.iso.datetime({ offset: true }).nullable(),
     sizeBytes: z.number().int().nonnegative(),
   }),
+  isHeatAlertEnabled: z.boolean(),
 }) satisfies z.ZodType<SettingsState>
 
-/** Only message the app accepts. Mirror of the C# `PageRequest`. */
+/** Mirror of the C# `SetSettingRequest`. */
 export interface SettingRequest {
   type: 'SET_SETTING'
   setting: SettingName
+  isEnabled: boolean
+}
+
+/** Mirror of the C# `SetHeatAlertRequest`. */
+export interface HeatAlertRequest {
+  type: 'SET_HEAT_ALERT'
   isEnabled: boolean
 }

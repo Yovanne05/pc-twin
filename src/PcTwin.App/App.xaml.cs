@@ -1,9 +1,13 @@
 using System.Windows;
+using PcTwin.App.Alerts;
+using PcTwin.App.Configuration;
+using PcTwin.App.Diagnostics;
 using PcTwin.App.Elevation;
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
 using PcTwin.App.Updates;
 using PcTwin.App.Web;
+using PcTwin.Core.Alerts;
 using PcTwin.Core.Diagnostics;
 using PcTwin.Core.Updates;
 using PcTwin.Infrastructure;
@@ -35,13 +39,20 @@ public partial class App : Application
             return;
         }
 
-        var feed = new TwinStateFeed(SensorPipe.Name, DiagnosticEngine.CreateDefault());
+        var history = new HistoryReader(DataPaths.Default);
+        var facts = new DiagnosticFactsFeed(new WindowsConfigurationReader(), history, TimeProvider.System);
+        var feed = new TwinStateFeed(SensorPipe.Name, DiagnosticEngine.CreateDefault(), () => facts.Current);
         var program = new ElevatedServiceProgram();
         var settings = new SettingsController(
-            new SettingsFile(DataPaths.Default), new HistoryReader(DataPaths.Default), program);
+            new SettingsFile(DataPaths.Default), PreferencesFile.Default, history, program);
         var updates = new UpdateController(
             new ReleaseFeed(GitHubHttp.CreateClient()), program, AppVersion.Of(typeof(App).Assembly));
         updates.InstallerStarted += (_, _) => Shutdown();
-        new MainWindow(new PageSession(feed, settings, updates)).Show();
+        var trayIcon = new TrayIcon();
+        Exit += (_, _) => trayIcon.Dispose();
+        var alerter = new HeatAlerter(new HeatAlertPolicy(), PreferencesFile.Default, trayIcon);
+        var window = new MainWindow(new PageSession(feed, facts, alerter, history, settings, updates));
+        trayIcon.Opened += (_, _) => window.BringToFront();
+        window.Show();
     }
 }

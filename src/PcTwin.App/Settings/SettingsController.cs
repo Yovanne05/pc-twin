@@ -1,3 +1,4 @@
+using System.IO;
 using PcTwin.App.Elevation;
 using PcTwin.Core.Settings;
 using PcTwin.Infrastructure.History;
@@ -6,7 +7,8 @@ using PcTwin.Infrastructure.Settings;
 namespace PcTwin.App.Settings;
 
 /// <summary>Reads the settings and asks the service program to change them.</summary>
-internal sealed class SettingsController(SettingsFile settings, HistoryReader history, IServiceProgram program)
+internal sealed class SettingsController(
+    SettingsFile settings, PreferencesFile preferences, HistoryReader history, IServiceProgram program)
 {
     private SettingChange _lastChange = SettingChange.Idle;
 
@@ -18,7 +20,8 @@ internal sealed class SettingsController(SettingsFile settings, HistoryReader hi
         return new SettingsState(
             program.IsAvailable,
             _lastChange,
-            new HistoryState(settings.Read().IsHistoryEnabled, status.LastRecordedAt, status.SizeBytes));
+            new HistoryState(settings.Read().IsHistoryEnabled, status.LastRecordedAt, status.SizeBytes),
+            preferences.Read().IsHeatAlertEnabled);
     }
 
     public async Task ApplyAsync(SetSettingCommand command, CancellationToken ct)
@@ -39,6 +42,23 @@ internal sealed class SettingsController(SettingsFile settings, HistoryReader hi
         {
             SetLastChange(result);
         }
+    }
+
+    /// <summary>A preference of the user: applied at once, without the Windows prompt.</summary>
+    public void SetHeatAlert(bool isEnabled)
+    {
+        try
+        {
+            preferences.Write(preferences.Read() with { IsHeatAlertEnabled = isEnabled });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            SetLastChange(SettingChange.Failed);
+            return;
+        }
+
+        // A change of the service may be waiting for its own answer.
+        SetLastChange(_lastChange == SettingChange.Pending ? SettingChange.Pending : SettingChange.Idle);
     }
 
     private static SettingChange ToChange(ProgramResult result) => result switch

@@ -11,9 +11,9 @@ public sealed record TwinState(
 {
     public static TwinState Disconnected { get; } = new(ConnectionStatus.Disconnected, null, []);
 
-    public static TwinState From(HardwareSnapshot snapshot, DiagnosticEngine engine)
+    public static TwinState From(HardwareSnapshot snapshot, DiagnosticFacts facts, DiagnosticEngine engine)
     {
         ArgumentNullException.ThrowIfNull(engine);
-        return new TwinState(ConnectionStatus.Connected, snapshot, engine.Analyze(snapshot));
+        return new TwinState(ConnectionStatus.Connected, snapshot, engine.Analyze(snapshot, facts));
     }
 }

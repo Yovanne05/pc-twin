@@ -8,12 +8,24 @@ const FORBIDDEN_IMPORTS: Record<string, string[]> = {
   'features/hardware': [
     '@/app/**',
     '@/features/scene/**',
+    '@/features/history/**',
     '@/features/settings/**',
     '@/features/updates/**',
+  ],
+  'features/history': [
+    '@/app/**',
+    '@/demo/**',
+    '@/features/scene/**',
+    '@/features/settings/**',
+    '@/features/updates/**',
+    // The curves only know the models of the hardware.
+    '@/features/hardware/*/*',
+    '!@/features/hardware/models/*',
   ],
   'features/scene': [
     '@/app/**',
     '@/demo/**',
+    '@/features/history/**',
     '@/features/settings/**',
     '@/features/updates/**',
     // The scene only knows the models of the hardware.
@@ -24,6 +36,7 @@ const FORBIDDEN_IMPORTS: Record<string, string[]> = {
     '@/app/**',
     '@/demo/**',
     '@/features/hardware/**',
+    '@/features/history/**',
     '@/features/scene/**',
     '@/features/updates/**',
   ],
@@ -31,6 +44,7 @@ const FORBIDDEN_IMPORTS: Record<string, string[]> = {
     '@/app/**',
     '@/demo/**',
     '@/features/hardware/**',
+    '@/features/history/**',
     '@/features/scene/**',
     '@/features/settings/**',
   ],

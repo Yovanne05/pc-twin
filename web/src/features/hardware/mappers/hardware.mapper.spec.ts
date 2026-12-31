@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toComponentView } from './hardware.mapper'
+import { toComponentView, toFindingView } from './hardware.mapper'
+import type { Finding } from '../dtos/twinState.dto'
 import type { ComponentKind, SensorKind } from '../models/hardware.model'
 
 function view(kind: ComponentKind, sensors: [SensorKind, string, number][]) {
@@ -50,4 +51,34 @@ describe('toComponentView', () => {
     expect(cpu.sensorGroups[0]?.main[0]?.name).toBe('CPU Total')
     expect(cpu.sensorGroups[0]?.others).toHaveLength(3)
   })
+
+  it('colors the temperature only for a heat problem', () => {
+    const ssd = { id: 'ssd', name: 'SSD', kind: 'STORAGE' as const, sensors: [] }
+
+    expect(toComponentView(ssd, [finding('STORAGE_ALMOST_FULL', 'ssd')]).severity).toBeNull()
+    expect(toComponentView(ssd, [finding('HIGH_TEMPERATURE', 'ssd')]).severity).toBe('WARNING')
+  })
 })
+
+describe('toFindingView', () => {
+  // Every code of DiagnosticEngine.CreateDefault() in the C# app.
+  it.each([
+    'HIGH_TEMPERATURE',
+    'STORAGE_ALMOST_FULL',
+    'THERMAL_DRIFT',
+    'LOW_REFRESH_RATE',
+    'LOW_MEMORY_SPEED',
+    'RESIZABLE_BAR_OFF',
+  ])('explains %s and gives an advice', (code) => {
+    const part = { id: 'part', name: 'Part', kind: 'GPU' as const, sensors: [] }
+
+    const view = toFindingView(finding(code, 'part'), [part])
+
+    expect(view.title).not.toContain(code)
+    expect(view.advice).not.toBe('')
+  })
+})
+
+function finding(code: string, componentId: string): Finding {
+  return { code, severity: 'WARNING', componentId, measuredValue: 91, threshold: 90 }
+}

@@ -1,13 +1,22 @@
+using PcTwin.App.Alerts;
+using PcTwin.App.Diagnostics;
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
 using PcTwin.App.Updates;
+using PcTwin.Core.History;
 using PcTwin.Core.Settings;
-using PcTwin.Core.Twin;
+using PcTwin.Infrastructure.History;
 
 namespace PcTwin.App.Web;
 
 /// <summary>Keeps the page up to date and applies what it asks for.</summary>
-internal sealed class PageSession(TwinStateFeed feed, SettingsController settings, UpdateController updates)
+internal sealed class PageSession(
+    TwinStateFeed feed,
+    DiagnosticFactsFeed facts,
+    HeatAlerter alerter,
+    HistoryReader history,
+    SettingsController settings,
+    UpdateController updates)
 {
     private static readonly TimeSpan _settingsRefresh = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan _updateCheck = TimeSpan.FromDays(1);
@@ -15,10 +24,11 @@ internal sealed class PageSession(TwinStateFeed feed, SettingsController setting
     /// <summary>Runs until the window closes.</summary>
     public async Task RunAsync(TwinPage page, CancellationToken ct)
     {
-        page.RequestReceived += async (_, request) => await ApplyAsync(request, ct);
+        page.RequestReceived += async (_, request) => await ApplyAsync(page, request, ct);
         settings.Changed += (_, _) => ShowSettings(page);
         updates.Changed += (_, _) => page.Show(PageMessageType.Update, updates.State);
-        await Task.WhenAll(ShowTwinAsync(page, ct), ShowSettingsAsync(page, ct), CheckUpdatesAsync(ct));
+        await Task.WhenAll(
+            ShowTwinAsync(page, ct), facts.RunAsync(ct), ShowSettingsAsync(page, ct), CheckUpdatesAsync(ct));
     }
 
     private async Task ShowTwinAsync(TwinPage page, CancellationToken ct)
@@ -26,6 +36,7 @@ internal sealed class PageSession(TwinStateFeed feed, SettingsController setting
         await foreach (var state in feed.ReadAllAsync(ct))
         {
             page.Show(PageMessageType.TwinState, state);
+            alerter.Update(state);
         }
     }
 
@@ -52,13 +63,25 @@ internal sealed class PageSession(TwinStateFeed feed, SettingsController setting
 
     private void ShowSettings(TwinPage page) => page.Show(PageMessageType.Settings, settings.Read());
 
-    private async Task ApplyAsync(PageRequest request, CancellationToken ct)
+    private async Task ShowHistoryAsync(TwinPage page, HistoryRange range, CancellationToken ct) => page.Show(
+        PageMessageType.History,
+        await Task.Run(() => history.ReadTemperatures(range, DateTimeOffset.UtcNow), ct));
+
+    private Task SetHeatAlertAsync(bool isEnabled)
+    {
+        settings.SetHeatAlert(isEnabled);
+        return Task.CompletedTask;
+    }
+
+    private async Task ApplyAsync(TwinPage page, PageRequest request, CancellationToken ct)
     {
         try
         {
             await (request switch
             {
                 SetSettingRequest set => settings.ApplyAsync(new SetSettingCommand(set.Setting, set.IsEnabled), ct),
+                SetHeatAlertRequest set => SetHeatAlertAsync(set.IsEnabled),
+                ShowHistoryRequest show => ShowHistoryAsync(page, show.Range, ct),
                 InstallUpdateRequest => updates.InstallAsync(ct),
                 _ => throw new InvalidOperationException($"No action for {request.GetType().Name}."),
             });

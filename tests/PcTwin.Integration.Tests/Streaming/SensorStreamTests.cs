@@ -77,7 +77,7 @@ public class SensorStreamTests
 
     private async Task<TwinState> FirstAsync(ConnectionStatus status, CancellationToken ct)
     {
-        var feed = new TwinStateFeed(_pipeName, DiagnosticEngine.CreateDefault());
+        var feed = new TwinStateFeed(_pipeName, DiagnosticEngine.CreateDefault(), () => DiagnosticFacts.None);
         await foreach (var state in feed.ReadAllAsync(ct))
         {
             if (state.Status == status)

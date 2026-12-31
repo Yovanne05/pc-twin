@@ -28,7 +28,7 @@ public class TwinStateContractTests
             TestContext.Current.CancellationToken);
 
         var actual = JsonSerializer.SerializeToNode(
-            TwinState.From(snapshot, DiagnosticEngine.CreateDefault()), WireJson.Options);
+            TwinState.From(snapshot, DiagnosticFacts.None, DiagnosticEngine.CreateDefault()), WireJson.Options);
 
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(fixture), actual), actual?.ToJsonString());
     }

@@ -13,4 +13,5 @@ export interface SettingsState {
   isServiceAvailable: boolean
   change: SettingChange
   history: HistoryState
+  isHeatAlertEnabled: boolean
 }

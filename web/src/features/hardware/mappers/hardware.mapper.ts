@@ -1,5 +1,6 @@
 import type { Finding, HardwareComponent, SensorReading } from '../dtos/twinState.dto'
-import { GROUP_LABELS, HEAT_ADVICE, KIND_LABELS, UNITS } from '../lib/hardwareTexts'
+import { FINDING_TEXTS, HEAT_CODE } from '../lib/findingTexts'
+import { GROUP_LABELS, KIND_LABELS, UNITS } from '../lib/hardwareTexts'
 import type {
   ComponentKind,
   ComponentView,
@@ -31,7 +32,9 @@ export function toComponentView(component: HardwareComponent, findings: Finding[
     kindLabel: KIND_LABELS[component.kind],
     temperature,
     temperatureLabel: temperature === null ? '–' : format('TEMPERATURE', temperature),
-    severity: findings.find((finding) => finding.componentId === component.id)?.severity ?? null,
+    severity:
+      findings.find(({ code, componentId }) => code === HEAT_CODE && componentId === component.id)
+        ?.severity ?? null,
     load: toLoadView(component),
     sensorGroups: toSensorGroups(component.kind, readable),
     hasUnreadSensors: readable.length < component.sensors.length,
@@ -45,18 +48,14 @@ export function toFindingView(finding: Finding, components: HardwareComponent[])
     componentId: finding.componentId,
     severity: finding.severity,
   }
-  if (finding.code !== 'HIGH_TEMPERATURE' || !component) {
+  const describe = FINDING_TEXTS[finding.code]
+  if (!describe || !component) {
     // A newer app can send a rule this page does not know yet: show it rather than hide it.
     return { ...base, title: `Problème détecté (${finding.code})`, advice: '' }
   }
 
-  const measured = format('TEMPERATURE', finding.measuredValue)
-  const threshold = format('TEMPERATURE', finding.threshold)
-  return {
-    ...base,
-    title: `${KIND_LABELS[component.kind]} à ${measured} (seuil ${threshold})`,
-    advice: HEAT_ADVICE[component.kind],
-  }
+  const { measuredValue, threshold } = finding
+  return { ...base, ...describe(component.kind, measuredValue.toFixed(0), threshold.toFixed(0)) }
 }
 
 /** A temperature, power or clock at zero is not a measure: it is what a missing driver looks like. */

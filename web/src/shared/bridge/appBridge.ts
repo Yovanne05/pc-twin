@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
 /** Kinds of messages sent by the app. The content is untrusted until a feature has parsed it. */
-export type AppMessageType = 'TWIN_STATE' | 'SETTINGS' | 'UPDATE'
+export type AppMessageType = 'TWIN_STATE' | 'SETTINGS' | 'UPDATE' | 'HISTORY'
 
 const messageSchema = z.strictObject({
-  type: z.enum(['TWIN_STATE', 'SETTINGS', 'UPDATE'] satisfies AppMessageType[]),
+  type: z.enum(['TWIN_STATE', 'SETTINGS', 'UPDATE', 'HISTORY'] satisfies AppMessageType[]),
   payload: z.unknown(),
 })
 

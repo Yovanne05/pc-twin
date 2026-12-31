@@ -1,0 +1,63 @@
+.screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+  /* The toolbar floats above. */
+  padding: 80px 24px 24px;
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.ranges {
+  display: flex;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+}
+
+.ranges button {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--radius) - 1px);
+  background: none;
+  font-size: 0.875rem;
+}
+
+.ranges button:hover {
+  background: var(--surface);
+}
+
+.ranges button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.content {
+  display: grid;
+  grid-template-rows: minmax(240px, 1fr) auto;
+  gap: 16px;
+  min-height: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.loading {
+  opacity: 0.5;
+}
+
+.note {
+  color: var(--text-muted);
+}

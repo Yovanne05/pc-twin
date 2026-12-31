@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppBridge } from '@/shared/bridge/appBridge'
-import { settingsStateSchema, type SettingRequest } from '../dtos/settings.dto'
+import {
+  settingsStateSchema,
+  type HeatAlertRequest,
+  type SettingRequest,
+} from '../dtos/settings.dto'
 import type { SettingName, SettingsState } from '../models/settings.model'
 
 /** The app owns the settings: the page shows the last known state and asks for changes. */
@@ -24,5 +28,12 @@ export function useSettings(bridge: AppBridge) {
     [bridge],
   )
 
-  return { settings, change }
+  const changeHeatAlert = useCallback(
+    (isEnabled: boolean) => {
+      bridge.send({ type: 'SET_HEAT_ALERT', isEnabled } satisfies HeatAlertRequest)
+    },
+    [bridge],
+  )
+
+  return { settings, change, changeHeatAlert }
 }

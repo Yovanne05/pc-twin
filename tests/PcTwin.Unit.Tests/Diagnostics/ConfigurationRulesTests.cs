@@ -1,0 +1,83 @@
+using PcTwin.Core.Configuration;
+using PcTwin.Core.Diagnostics;
+using PcTwin.Core.Diagnostics.Rules;
+using PcTwin.Core.Hardware;
+
+namespace PcTwin.Unit.Tests.Diagnostics;
+
+public class ConfigurationRulesTests
+{
+    private const long Megabyte = 1024 * 1024;
+
+    private static readonly HardwareSnapshot _pc = Snapshots.Of(
+        new HardwareComponent("/gpu", "NVIDIA GeForce RTX 5070", ComponentKind.Gpu, []),
+        new HardwareComponent("/memory", "Total Memory", ComponentKind.Memory, []));
+
+    [Theory]
+    [InlineData(60, 240, true)]
+    [InlineData(120, 144, true)]
+    [InlineData(144, 150, false)]
+    [InlineData(59, 60, false)]
+    [InlineData(240, 240, false)]
+    public void RefreshRate_OnlyAClearGap_IsReported(int current, int highest, bool isReported)
+    {
+        var findings = new RefreshRateRule().Evaluate(_pc, With(displays: [new(current, highest)]));
+
+        Finding[] expected = isReported
+            ? [new Finding(RefreshRateRule.Code, FindingSeverity.Info, "/gpu", current, highest)]
+            : [];
+        Assert.Equal(expected, findings);
+    }
+
+    [Fact]
+    public void RefreshRate_SeveralSlowScreens_ReportsTheWorst()
+    {
+        var findings = new RefreshRateRule().Evaluate(_pc, With(displays: [new(60, 75), new(60, 240), new(60, 60)]));
+
+        Assert.Equal(240, Assert.Single(findings).Threshold);
+    }
+
+    [Fact]
+    public void MemorySpeed_XmpOff_IsReported()
+    {
+        var module = new MemoryModule("CMK16GX4M2B3200C16", 2133, 2133);
+
+        var findings = new MemorySpeedRule().Evaluate(_pc, With(modules: [module, module]));
+
+        Assert.Equal(new Finding(MemorySpeedRule.Code, FindingSeverity.Info, "/memory", 2133, 3200), Assert.Single(findings));
+    }
+
+    [Fact]
+    public void MemorySpeed_MixedSticksAtTheSpeedOfTheSlowest_IsFine() => Assert.Empty(
+        new MemorySpeedRule().Evaluate(_pc, With(modules:
+        [
+            new MemoryModule("F4-3600C18-8GVK", 3000, 3000),
+            new MemoryModule("CMK16GX4M2B3000C15", 3000, 3000),
+        ])));
+
+    [Fact]
+    public void MemorySpeed_UnknownSpeed_IsNotAProblem() => Assert.Empty(
+        new MemorySpeedRule().Evaluate(_pc, With(modules: [new MemoryModule("CMK16GX4M2B3200C16", 0, 0)])));
+
+    [Theory]
+    [InlineData("NVIDIA GeForce RTX 5070", 256, true)]
+    [InlineData("NVIDIA GeForce RTX 5070", 16_384, false)]
+    [InlineData("NVIDIA GeForce GTX 1080", 256, false)]
+    [InlineData("NVIDIA RTX 4000 Ada", 256, false)]
+    public void ResizableBar_OnlyACardThatHasIt_IsReported(string card, long megabytes, bool isReported)
+    {
+        var pc = Snapshots.Of(new HardwareComponent("/gpu", card, ComponentKind.Gpu, []));
+
+        var findings = new ResizableBarRule().Evaluate(pc, With(apertures: [new(card, megabytes * Megabyte)]));
+
+        Assert.Equal(isReported ? 1 : 0, findings.Count());
+    }
+
+    [Fact]
+    public void Analyze_NothingKnown_ReportsNothing() =>
+        Assert.Empty(DiagnosticEngine.CreateDefault().Analyze(_pc, DiagnosticFacts.None));
+
+    private static DiagnosticFacts With(
+        DisplayRefreshRate[]? displays = null, MemoryModule[]? modules = null, GraphicsAperture[]? apertures = null) =>
+        new(new SystemConfiguration(displays ?? [], modules ?? [], apertures ?? []), []);
+}

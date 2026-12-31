@@ -1,6 +1,7 @@
 export type ComponentKind = 'CPU' | 'GPU' | 'MEMORY' | 'MOTHERBOARD' | 'STORAGE'
 export type SensorKind = 'TEMPERATURE' | 'LOAD' | 'POWER' | 'FAN' | 'CLOCK'
-export type Severity = 'WARNING' | 'CRITICAL'
+/** `INFO`: nothing is wrong, but the PC could do better. */
+export type Severity = 'INFO' | 'WARNING' | 'CRITICAL'
 
 /** `incompatible`: the app sent a message this page cannot read. */
 export type TwinStatus = 'waiting' | 'connected' | 'disconnected' | 'incompatible'
@@ -34,6 +35,7 @@ export interface ComponentView {
   /** Hottest sensor, in °C. Null when the component has no temperature sensor. */
   temperature: number | null
   temperatureLabel: string
+  /** Only about the heat: a full drive does not make its temperature red. */
   severity: Severity | null
   load: LoadView | null
   sensorGroups: SensorGroupView[]

@@ -26,6 +26,7 @@ interface TwinSceneViewProps {
 }
 
 const SEVERITY_CLASSES: Record<Severity, string | undefined> = {
+  INFO: undefined,
   WARNING: styles.warning,
   CRITICAL: styles.critical,
 }

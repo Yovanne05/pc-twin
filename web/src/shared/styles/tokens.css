@@ -11,6 +11,12 @@
   --success: #1e7b34;
   --warning: #8a5300;
   --focus-ring: #1f4e79;
+  /* Curves of the charts, in an order that stays readable for color-blind people. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
   --radius: 6px;
   --radius-lg: 8px;
   --font-sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -29,5 +35,30 @@
     --success: #5fd07a;
     --warning: #f0b54a;
     --focus-ring: #8db8e8;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
   }
+}
+
+[data-slot='1'] {
+  --series: var(--series-1);
+}
+
+[data-slot='2'] {
+  --series: var(--series-2);
+}
+
+[data-slot='3'] {
+  --series: var(--series-3);
+}
+
+[data-slot='4'] {
+  --series: var(--series-4);
+}
+
+[data-slot='5'] {
+  --series: var(--series-5);
 }

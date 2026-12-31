@@ -3,7 +3,7 @@ import { z } from 'zod'
 /** Mirror of the C# `TwinState`. Both sides are tested against tests/fixtures/twin-state.json. */
 const componentKindSchema = z.enum(['CPU', 'GPU', 'MEMORY', 'MOTHERBOARD', 'STORAGE'])
 const sensorKindSchema = z.enum(['TEMPERATURE', 'LOAD', 'POWER', 'FAN', 'CLOCK'])
-const severitySchema = z.enum(['WARNING', 'CRITICAL'])
+const severitySchema = z.enum(['INFO', 'WARNING', 'CRITICAL'])
 
 const sensorSchema = z.strictObject({
   id: z.string(),

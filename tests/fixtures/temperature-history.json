@@ -1,0 +1,22 @@
+{
+  "range": "HOUR",
+  "from": "2026-12-30T17:00:00+00:00",
+  "to": "2026-12-30T18:00:00+00:00",
+  "stepSeconds": 60,
+  "series": [
+    {
+      "componentName": "AMD Ryzen 5 5600",
+      "componentKind": "CPU",
+      "points": [
+        { "at": "2026-12-30T17:00:00+00:00", "average": 52.5, "max": 61 },
+        { "at": "2026-12-30T17:01:00+00:00", "average": 60, "max": 71.3 },
+        { "at": "2026-12-30T17:30:00+00:00", "average": 48, "max": 50 }
+      ]
+    },
+    {
+      "componentName": "NVIDIA GeForce RTX 5070",
+      "componentKind": "GPU",
+      "points": [{ "at": "2026-12-30T17:00:00+00:00", "average": 41, "max": 43 }]
+    }
+  ]
+}

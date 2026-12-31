@@ -10,4 +10,5 @@ internal enum PageMessageType
     TwinState,
     Settings,
     Update,
+    History,
 }

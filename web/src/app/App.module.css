@@ -10,9 +10,9 @@
   min-height: 0;
 }
 
-.toolbar,
-.controls {
+.toolbar {
   position: absolute;
+  top: 0;
   right: 0;
   left: 0;
   display: flex;
@@ -23,41 +23,16 @@
   pointer-events: none;
 }
 
-.toolbar {
-  top: 0;
-}
-
-.controls {
-  bottom: 0;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
 .toolbar h1 {
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-.toolbar button {
-  margin-left: auto;
-}
-
-.toolbar button,
-.controls button {
-  pointer-events: auto;
-}
-
 .actions {
   display: flex;
   gap: 8px;
-}
-
-.sceneFallback {
-  display: grid;
-  place-content: center;
-  height: 100%;
-  padding: 24px;
-  color: var(--text-muted);
+  margin-left: auto;
+  pointer-events: auto;
 }
 
 .panel {

@@ -1,66 +1,59 @@
-import { useMemo, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTwinState } from '@/features/hardware/hooks/useTwinState'
-import { HeatLegend } from '@/features/scene/components/HeatLegend'
-import { TwinSceneView, type TwinSceneHandle } from '@/features/scene/components/TwinSceneView'
 import { SettingsPanel } from '@/features/settings/components/SettingsPanel'
 import { useSettings } from '@/features/settings/hooks/useSettings'
 import { UpdateNotice } from '@/features/updates/components/UpdateNotice'
 import { useUpdate } from '@/features/updates/hooks/useUpdate'
 import type { AppBridge } from '@/shared/bridge/appBridge'
 import { Button } from '@/shared/ui/Button'
-import { ErrorBoundary } from '@/shared/ui/ErrorBoundary'
 import styles from './App.module.css'
+import { HistoryStage } from './components/HistoryStage'
 import { MeasuresPanel } from './components/MeasuresPanel'
+import { SceneStage } from './components/SceneStage'
 import { StatusBadge } from './components/StatusBadge'
-import { toPartViews } from './mappers/part.mapper'
 
 export function App({ bridge }: { bridge: AppBridge }) {
   const twin = useTwinState(bridge)
-  const { settings, change } = useSettings(bridge)
+  const { settings, change, changeHeatAlert } = useSettings(bridge)
   const { update, install } = useUpdate(bridge)
-  const [isExploded, setIsExploded] = useState(false)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
-  const sceneRef = useRef<TwinSceneHandle>(null)
-  const { components, selected, select } = twin
-  const parts = useMemo(() => toPartViews(components), [components])
 
   return (
     <div className={styles.layout}>
       <main className={styles.stage}>
-        <ErrorBoundary fallback={<SceneFallback />}>
-          <TwinSceneView
-            ref={sceneRef}
-            parts={parts}
-            selectedKind={selected?.kind ?? null}
-            isExploded={isExploded}
-            onPick={(kind) => select(components.find((item) => item.kind === kind)?.id ?? null)}
+        {isHistoryOpen ? (
+          <HistoryStage
+            bridge={bridge}
+            isRecording={settings?.history.isEnabled ?? false}
+            onOpenSettings={() => setIsSettingsOpen(true)}
           />
-        </ErrorBoundary>
+        ) : (
+          <SceneStage
+            components={twin.components}
+            selected={twin.selected}
+            onSelect={twin.select}
+          />
+        )}
         <header className={styles.toolbar}>
           <h1>PC Twin</h1>
           <StatusBadge status={twin.status} isDemo={bridge.isDemo} />
-          <Button
-            icon="settings"
-            aria-expanded={isSettingsOpen}
-            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-          >
-            Réglages
-          </Button>
-        </header>
-        <footer className={styles.controls}>
-          <HeatLegend />
           <div className={styles.actions}>
-            <Button icon="center" onClick={() => sceneRef.current?.resetView()}>
-              Recentrer
+            <Button
+              icon={isHistoryOpen ? 'cube' : 'history'}
+              onClick={() => setIsHistoryOpen(!isHistoryOpen)}
+            >
+              {isHistoryOpen ? 'Vue 3D' : 'Historique'}
             </Button>
             <Button
-              icon={isExploded ? 'assemble' : 'explode'}
-              onClick={() => setIsExploded(!isExploded)}
+              icon="settings"
+              aria-expanded={isSettingsOpen}
+              onClick={() => setIsSettingsOpen(!isSettingsOpen)}
             >
-              {isExploded ? 'Remonter le PC' : 'Éclater la vue'}
+              Réglages
             </Button>
           </div>
-        </footer>
+        </header>
       </main>
 
       <aside className={styles.panel} aria-label={isSettingsOpen ? 'Réglages' : 'Mesures'}>
@@ -69,6 +62,7 @@ export function App({ bridge }: { bridge: AppBridge }) {
           <SettingsPanel
             settings={settings}
             onChange={change}
+            onHeatAlertChange={changeHeatAlert}
             onClose={() => setIsSettingsOpen(false)}
           />
         ) : (
@@ -76,13 +70,5 @@ export function App({ bridge }: { bridge: AppBridge }) {
         )}
       </aside>
     </div>
-  )
-}
-
-function SceneFallback() {
-  return (
-    <p className={styles.sceneFallback} role="status">
-      La vue 3D n’est pas disponible sur ce PC. Les mesures restent visibles dans la liste.
-    </p>
   )
 }

@@ -10,7 +10,7 @@ using PcTwin.Infrastructure.Transport;
 namespace PcTwin.App.Twin;
 
 /// <summary>Reads the sensor service and reconnects by itself when it goes away.</summary>
-internal sealed class TwinStateFeed(string pipeName, DiagnosticEngine engine)
+internal sealed class TwinStateFeed(string pipeName, DiagnosticEngine engine, Func<DiagnosticFacts> facts)
 {
     private static readonly TimeSpan _connectTimeout = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _retryDelay = TimeSpan.FromSeconds(1);
@@ -22,7 +22,7 @@ internal sealed class TwinStateFeed(string pipeName, DiagnosticEngine engine)
             await using var pipe = await TryConnectAsync(ct);
             while (pipe is not null && await TryReadAsync(pipe, ct) is { } snapshot)
             {
-                yield return TwinState.From(snapshot, engine);
+                yield return TwinState.From(snapshot, facts(), engine);
             }
 
             yield return TwinState.Disconnected;

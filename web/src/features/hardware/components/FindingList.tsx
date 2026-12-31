@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react'
-import { AppIcon } from '@/shared/ui/AppIcon'
+import { AppIcon, type IconName } from '@/shared/ui/AppIcon'
 import { cx } from '@/shared/ui/cx'
-import type { ComponentView, FindingView } from '../models/hardware.model'
+import type { ComponentView, FindingView, Severity } from '../models/hardware.model'
 import styles from './FindingList.module.css'
+
+const LOOKS: Record<Severity, { label: string; icon: IconName; className: string | undefined }> = {
+  INFO: { label: 'Conseil', icon: 'idea', className: styles.info },
+  WARNING: { label: 'Attention', icon: 'alert', className: styles.warning },
+  CRITICAL: { label: 'Critique', icon: 'alert', className: styles.critical },
+}
 
 interface FindingListProps {
   findings: FindingView[]
@@ -44,7 +50,7 @@ function Verdict({ components }: { components: ComponentView[] }) {
   ) : (
     <p className={cx(styles.card, styles.ok)}>
       <AppIcon name="check" />
-      <CardBody title="Tout va bien" advice="Aucun problème de température détecté." />
+      <CardBody title="Tout va bien" advice="Aucun problème détecté." />
     </p>
   )
 }
@@ -56,15 +62,15 @@ function FindingCard({
   finding: FindingView
   onSelect: (componentId: string) => void
 }) {
-  const isCritical = finding.severity === 'CRITICAL'
+  const { label, icon, className } = LOOKS[finding.severity]
   return (
     <button
       type="button"
-      className={cx(styles.card, isCritical ? styles.critical : styles.warning)}
+      className={cx(styles.card, className)}
       onClick={() => onSelect(finding.componentId)}
     >
-      <AppIcon name="alert" />
-      <CardBody title={isCritical ? 'Critique' : 'Attention'} advice={finding.advice}>
+      <AppIcon name={icon} />
+      <CardBody title={label} advice={finding.advice}>
         {finding.title}
       </CardBody>
     </button>

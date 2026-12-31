@@ -21,10 +21,12 @@ const SIZE_FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 interface SettingsPanelProps {
   settings: SettingsState | null
   onChange: (setting: SettingName, isEnabled: boolean) => void
+  onHeatAlertChange: (isEnabled: boolean) => void
   onClose: () => void
 }
 
-export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProps) {
+export function SettingsPanel(props: SettingsPanelProps) {
+  const { settings, onChange, onHeatAlertChange, onClose } = props
   const message = settings && CHANGE_MESSAGES[settings.change]
   return (
     <>
@@ -54,6 +56,13 @@ export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProp
           >
             <p>{describeHistory(settings.history)}</p>
           </SettingSwitch>
+          <SettingSwitch
+            title="Alerte de surchauffe"
+            description="Affiche une notification Windows quand un composant reste trop chaud plus de 30 secondes. En plein écran, Windows peut la masquer : un son te prévient quand même. PC Twin doit rester ouvert, même réduit."
+            isOn={settings.isHeatAlertEnabled}
+            isDisabled={false}
+            onChange={onHeatAlertChange}
+          />
           <p className={styles.note} role="status">
             {message}
           </p>

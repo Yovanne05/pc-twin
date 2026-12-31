@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeBridge } from '@/test/fakeBridge'
 // Same files as the C# contract tests.
+import historyFixture from '../../../tests/fixtures/temperature-history.json'
 import settingsFixture from '../../../tests/fixtures/settings-state.json'
 import twinFixture from '../../../tests/fixtures/twin-state.json'
 import updateFixture from '../../../tests/fixtures/update-state.json'
@@ -19,6 +20,13 @@ describe('App', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn()
+        disconnect = vi.fn()
+      },
+    )
   })
 
   it('keeps the measures when the 3D view is not available', () => {
@@ -91,5 +99,44 @@ describe('App', () => {
     receive('UPDATE', { ...updateFixture, status: 'CANCELLED' })
     expect(screen.getByText(/Autorisation refusée/)).toBeDefined()
     expect(screen.getByRole('button', { name: 'Mettre à jour' })).toBeDefined()
+  })
+
+  it('shows the curves of the period asked by the user', async () => {
+    const { receive, send, user } = setup()
+    receive('SETTINGS', settingsFixture)
+    await user.click(screen.getByRole('button', { name: 'Historique' }))
+    expect(send).toHaveBeenLastCalledWith({ type: 'SHOW_HISTORY', range: 'HOUR' })
+
+    receive('HISTORY', historyFixture)
+    expect(screen.getByRole('img', { name: /Courbes de température sur 1 heure/ })).toBeDefined()
+    expect(screen.getByRole('row', { name: /AMD Ryzen 5 5600 48 °C 54 °C 71 °C/ })).toBeDefined()
+
+    await user.click(screen.getByRole('button', { name: '1 mois' }))
+    expect(send).toHaveBeenLastCalledWith({ type: 'SHOW_HISTORY', range: 'MONTH' })
+
+    await user.click(screen.getByRole('button', { name: 'Vue 3D' }))
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('leads to the settings when the history is off', async () => {
+    const { receive, user } = setup()
+    const history = { ...settingsFixture.history, isEnabled: false }
+    receive('SETTINGS', { ...settingsFixture, history })
+    await user.click(screen.getByRole('button', { name: 'Historique' }))
+    receive('HISTORY', { ...historyFixture, series: [] })
+
+    await user.click(screen.getByRole('button', { name: 'Ouvrir les réglages' }))
+
+    expect(screen.getByRole('switch', { name: 'Historique des mesures' })).toBeDefined()
+  })
+
+  it('turns the heat alert off', async () => {
+    const { receive, send, user } = setup()
+    receive('SETTINGS', settingsFixture)
+    await user.click(screen.getByRole('button', { name: 'Réglages' }))
+
+    await user.click(screen.getByRole('switch', { name: 'Alerte de surchauffe' }))
+
+    expect(send).toHaveBeenCalledExactlyOnceWith({ type: 'SET_HEAT_ALERT', isEnabled: false })
   })
 })

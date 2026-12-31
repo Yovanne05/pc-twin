@@ -20,6 +20,16 @@ public partial class MainWindow : Window
         Closed += OnClosed;
     }
 
+    public void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+    }
+
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         try

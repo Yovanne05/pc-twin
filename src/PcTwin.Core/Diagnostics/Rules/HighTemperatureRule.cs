@@ -19,7 +19,7 @@ public sealed class HighTemperatureRule : IDiagnosticRule
         [ComponentKind.Storage] = new(Warning: 70, Critical: 80),
     };
 
-    public IEnumerable<Finding> Evaluate(HardwareSnapshot snapshot)
+    public IEnumerable<Finding> Evaluate(HardwareSnapshot snapshot, DiagnosticFacts facts)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         return snapshot.Components.Select(Evaluate).OfType<Finding>();
