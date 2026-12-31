@@ -25,7 +25,7 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 
 - Code et commits en anglais, Conventional Commits. Docs et textes affichés en français.
 - JSON : champs en camelCase, enums en UPPER_SNAKE_CASE, champs inconnus refusés.
-- Changer un message (`TwinState`, `SettingsState`, `UpdateState`, `TemperatureHistory`) = changer le C#, le `*.dto.ts` et le JSON de `tests/fixtures/` ensemble.
+- Changer un message (`TwinState`, `SettingsState`, `UpdateState`, `TemperatureHistory`, `HealthState`, `GamesState`, `FixState`) = changer le C#, le `*.dto.ts` et le JSON de `tests/fixtures/` ensemble.
 - Une règle d'analyse renvoie un code et des valeurs ; le texte affiché vit dans `web/`. Seule exception : les notifications Windows (`HeatAlerter`).
 - Une feature garde le même nom de dossier dans chaque projet, le web et les tests (ADR-0006).
 - Travailler sur `dev`. `main` = versions livrées, seulement par pull request (ADR-0003, étapes dans `README.md`).
@@ -36,6 +36,7 @@ dotnet run --project src/PcTwin.Service -- probe    # rapport des capteurs
 - Ne pas donner de droits administrateur à `PcTwin.App`.
 - Ne pas ajouter d'entrée au service sans suivre l'ADR-0002 et l'ADR-0005.
 - Ne pas ajouter de paramètre à la commande `update`, ni utiliser le réseau dans le service (ADR-0007).
+- Ne pas ajouter de réparation sans suivre l'ADR-0010 : sans droit administrateur, et annulable ou confirmée.
 - Ne pas écrire dans `C:\ProgramData\PcTwin` depuis `PcTwin.App`.
 - Ne pas modifier une migration SQLite déjà livrée : en ajouter une dans `HistoryDatabase`.
 - Ne pas dessiner la 3D en continu : `requestRender()` seulement quand quelque chose change.

@@ -57,6 +57,16 @@ L'écran **Historique** montre ensuite les températures sur 1 heure, 1 jour ou 
 
 L'app affiche une notification quand un composant reste trop chaud plus de 30 secondes. Elle doit rester ouverte, même réduite. En plein écran, Windows masque souvent les notifications : un son prévient quand même. Pour les voir par-dessus un jeu : Paramètres Windows, Système, Notifications, Ne pas déranger.
 
+## Voir le bilan de ses jeux
+
+L'écran **Jeux** garde un résumé de chaque partie : températures, ce qui limite le jeu, programmes en fond. Après 5 parties, il dit quelle pièce changer en premier. PC Twin doit être ouvert pendant la partie, même réduit.
+
+Les images par seconde sont à activer dans **Réglages** (jeux DirectX seulement). Rien n'est injecté dans le jeu, mais coupe ce réglage si tu as un doute sur un anti-triche.
+
+## Vérifier la santé du PC
+
+L'écran **Santé** montre les pannes des 30 derniers jours, la marge de l'alimentation (écris sa puissance, le PC ne peut pas la lire) et les programmes au démarrage. Certains problèmes ont un bouton pour les régler.
+
 ## Mettre à jour
 
 Quand une version plus récente est publiée, l'app installée affiche **Mettre à jour**. Windows demande une autorisation, puis PC Twin se ferme, se met à jour et se rouvre. Les réglages et l'historique sont gardés.
@@ -103,3 +113,5 @@ git switch dev; git pull; git fetch; git merge origin/main; git push
 - [ADR-0006 : organisation du code](docs/adr/0006-organisation-du-code.md)
 - [ADR-0007 : mises à jour depuis l'app](docs/adr/0007-mises-a-jour.md)
 - [ADR-0008 : analyses de configuration et alertes](docs/adr/0008-analyses-et-alertes.md)
+- [ADR-0009 : bilan de jeu et images par seconde](docs/adr/0009-bilan-de-jeu.md)
+- [ADR-0010 : réparations depuis l'app](docs/adr/0010-reparations.md)
