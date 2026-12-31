@@ -22,6 +22,7 @@ internal sealed class StubSensorReader(TimeProvider time) : ISensorReader
                 new SensorReading("/cpu/0/load/1", "CPU Core #1", SensorKind.Load, 80),
                 new SensorReading("/cpu/0/power/0", "Package", SensorKind.Power, 0),
             ]),
-        ]);
+        ],
+        Frames: []);
     }
 }

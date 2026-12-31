@@ -1,8 +1,13 @@
+using System.IO;
 using System.Windows;
+using Microsoft.Win32;
 using PcTwin.App.Alerts;
 using PcTwin.App.Configuration;
 using PcTwin.App.Diagnostics;
 using PcTwin.App.Elevation;
+using PcTwin.App.Fixes;
+using PcTwin.App.Games;
+using PcTwin.App.Health;
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
 using PcTwin.App.Updates;
@@ -11,6 +16,7 @@ using PcTwin.Core.Alerts;
 using PcTwin.Core.Diagnostics;
 using PcTwin.Core.Updates;
 using PcTwin.Infrastructure;
+using PcTwin.Infrastructure.Games;
 using PcTwin.Infrastructure.History;
 using PcTwin.Infrastructure.Settings;
 using PcTwin.Infrastructure.Transport;
@@ -39,19 +45,32 @@ public partial class App : Application
             return;
         }
 
+        var time = TimeProvider.System;
         var history = new HistoryReader(DataPaths.Default);
-        var facts = new DiagnosticFactsFeed(new WindowsConfigurationReader(), history, TimeProvider.System);
+        var preferences = new PreferencesFile(DataPaths.UserFolder);
+        var facts = new DiagnosticFactsFeed(
+            new WindowsConfigurationReader(), new WindowsEventLog(), history, preferences, time);
         var feed = new TwinStateFeed(SensorPipe.Name, DiagnosticEngine.CreateDefault(), () => facts.Current);
         var program = new ElevatedServiceProgram();
-        var settings = new SettingsController(
-            new SettingsFile(DataPaths.Default), PreferencesFile.Default, history, program);
+        var settings = new SettingsController(new SettingsFile(DataPaths.Default), preferences, history, program);
         var updates = new UpdateController(
             new ReleaseFeed(GitHubHttp.CreateClient()), program, AppVersion.Of(typeof(App).Assembly));
         updates.InstallerStarted += (_, _) => Shutdown();
         var trayIcon = new TrayIcon();
         Exit += (_, _) => trayIcon.Dispose();
-        var alerter = new HeatAlerter(new HeatAlertPolicy(), PreferencesFile.Default, trayIcon);
-        var window = new MainWindow(new PageSession(feed, facts, alerter, history, settings, updates));
+
+        var alerter = new HeatAlerter(new HeatAlertPolicy(), preferences, trayIcon);
+        var games = new GamesFeature(
+            new ForegroundReader(),
+            new BackgroundLoadReader(),
+            new GameLogFile(DataPaths.UserFolder),
+            () => facts.Current,
+            time);
+        var health = new HealthFeature(
+            facts, preferences, new StartupPrograms(Registry.CurrentUser, Registry.LocalMachine));
+        var fixes = new FixesFeature(new WindowsFixTools(), Path.GetTempPath(), TimeSpan.FromSeconds(15));
+        var window = new MainWindow(new PageSession(
+            feed, facts, [alerter, games], [health, games, fixes], history, settings, updates));
         trayIcon.Opened += (_, _) => window.BringToFront();
         window.Show();
     }

@@ -17,11 +17,13 @@ internal sealed class SettingsController(
     public SettingsState Read()
     {
         var status = history.ReadStatus();
+        var service = settings.Read();
         return new SettingsState(
             program.IsAvailable,
             _lastChange,
-            new HistoryState(settings.Read().IsHistoryEnabled, status.LastRecordedAt, status.SizeBytes),
-            preferences.Read().IsHeatAlertEnabled);
+            new HistoryState(service.IsHistoryEnabled, status.LastRecordedAt, status.SizeBytes),
+            preferences.Read().IsHeatAlertEnabled,
+            service.IsFrameRateEnabled);
     }
 
     public async Task ApplyAsync(SetSettingCommand command, CancellationToken ct)

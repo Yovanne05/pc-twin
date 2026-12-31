@@ -9,10 +9,16 @@ public sealed class DiagnosticEngine(IReadOnlyList<IDiagnosticRule> rules)
     [
         new HighTemperatureRule(),
         new StorageSpaceRule(),
+        new DriveWearRule(),
+        new IncidentRule(),
+        new GraphicsSlowdownRule(),
+        new PowerSupplyRule(),
         new ThermalDriftRule(),
         new RefreshRateRule(),
         new MemorySpeedRule(),
         new ResizableBarRule(),
+        new GraphicsLinkRule(),
+        new PowerPlanRule(),
     ]);
 
     /// <summary>Runs every rule, most severe findings first.</summary>

@@ -1,4 +1,3 @@
-using PcTwin.App.Alerts;
 using PcTwin.App.Diagnostics;
 using PcTwin.App.Settings;
 using PcTwin.App.Twin;
@@ -13,7 +12,8 @@ namespace PcTwin.App.Web;
 internal sealed class PageSession(
     TwinStateFeed feed,
     DiagnosticFactsFeed facts,
-    HeatAlerter alerter,
+    IReadOnlyList<ITwinObserver> observers,
+    IReadOnlyList<IPageFeature> features,
     HistoryReader history,
     SettingsController settings,
     UpdateController updates)
@@ -27,8 +27,26 @@ internal sealed class PageSession(
         page.RequestReceived += async (_, request) => await ApplyAsync(page, request, ct);
         settings.Changed += (_, _) => ShowSettings(page);
         updates.Changed += (_, _) => page.Show(PageMessageType.Update, updates.State);
+        foreach (var feature in features)
+        {
+            feature.Changed += (_, _) =>
+            {
+                // A feature can still save its work while the window closes, but the page is gone.
+                if (!ct.IsCancellationRequested)
+                {
+                    page.Show(feature.MessageType, feature.State);
+                }
+            };
+        }
+
         await Task.WhenAll(
-            ShowTwinAsync(page, ct), facts.RunAsync(ct), ShowSettingsAsync(page, ct), CheckUpdatesAsync(ct));
+        [
+            ShowTwinAsync(page, ct),
+            facts.RunAsync(ct),
+            ShowSettingsAsync(page, ct),
+            CheckUpdatesAsync(ct),
+            .. features.Select(feature => feature.RunAsync(ct)),
+        ]);
     }
 
     private async Task ShowTwinAsync(TwinPage page, CancellationToken ct)
@@ -36,7 +54,10 @@ internal sealed class PageSession(
         await foreach (var state in feed.ReadAllAsync(ct))
         {
             page.Show(PageMessageType.TwinState, state);
-            alerter.Update(state);
+            foreach (var observer in observers)
+            {
+                observer.Update(state);
+            }
         }
     }
 
@@ -83,7 +104,8 @@ internal sealed class PageSession(
                 SetHeatAlertRequest set => SetHeatAlertAsync(set.IsEnabled),
                 ShowHistoryRequest show => ShowHistoryAsync(page, show.Range, ct),
                 InstallUpdateRequest => updates.InstallAsync(ct),
-                _ => throw new InvalidOperationException($"No action for {request.GetType().Name}."),
+                _ => features.Select(feature => feature.TryApply(request, ct)).FirstOrDefault(task => task is not null)
+                    ?? throw new InvalidOperationException($"No action for {request.GetType().Name}."),
             });
         }
         catch (OperationCanceledException)

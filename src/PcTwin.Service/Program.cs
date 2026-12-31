@@ -6,6 +6,7 @@ using PcTwin.Infrastructure;
 using PcTwin.Infrastructure.History;
 using PcTwin.Infrastructure.Settings;
 using PcTwin.Infrastructure.Updates;
+using PcTwin.Service.Games;
 using PcTwin.Service.History;
 using PcTwin.Service.Probe;
 using PcTwin.Service.Sensors;
@@ -35,7 +36,7 @@ if (UpdateCommand.Matches(args))
 
 if (args.Length > 0)
 {
-    Console.Error.WriteLine("Commandes : probe, set history on, set history off, update. Sans commande : lance le service.");
+    Console.Error.WriteLine("Commandes : probe, set history on|off, set frame-rate on|off, update. Sans commande : lance le service.");
     return 2;
 }
 
@@ -48,6 +49,7 @@ builder.Services.AddSingleton<ISensorReader>(services =>
     var time = services.GetRequiredService<TimeProvider>();
     return new SharedSensorReader(() => new LibreHardwareSensorReader(time), time);
 });
+builder.Services.AddSingleton<IFrameMeter, EtwFrameMeter>();
 builder.Services.AddSingleton(new SnapshotStreamOptions());
 builder.Services.AddHostedService<SnapshotStreamWorker>();
 builder.Services.AddSingleton(DataPaths.Default);

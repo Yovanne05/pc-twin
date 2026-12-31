@@ -23,6 +23,7 @@ public class SensorStreamTests
         var state = await FirstAsync(ConnectionStatus.Connected, ct);
 
         Assert.Equal("Fake CPU", state.Snapshot?.Components[0].Name);
+        Assert.Equal(FakeFrameMeter.Rate, Assert.Single(state.Snapshot!.Frames));
         Assert.Equal(FindingSeverity.Critical, Assert.Single(state.Findings).Severity);
         await worker.StopAsync(ct);
     }
@@ -72,6 +73,7 @@ public class SensorStreamTests
 
     private SnapshotStreamWorker CreateWorker() => new(
         new FakeSensorReader(),
+        new FakeFrameMeter(),
         new SnapshotStreamOptions { PipeName = _pipeName, Interval = TimeSpan.FromMilliseconds(50) },
         NullLogger<SnapshotStreamWorker>.Instance);
 

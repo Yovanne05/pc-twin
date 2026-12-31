@@ -18,13 +18,15 @@ internal static class SensorMapper
         _ => null,
     };
 
-    public static SensorKind? ToSensorKind(SensorType type) => type switch
+    public static SensorKind? ToSensorKind(SensorType type, string sensorName) => type switch
     {
         SensorType.Temperature => SensorKind.Temperature,
         SensorType.Load => SensorKind.Load,
         SensorType.Power => SensorKind.Power,
         SensorType.Fan => SensorKind.Fan,
         SensorType.Clock => SensorKind.Clock,
+        // The other levels are reserves and their limits, which say nothing alone.
+        SensorType.Level when sensorName == "Life" => SensorKind.Life,
         _ => null,
     };
 

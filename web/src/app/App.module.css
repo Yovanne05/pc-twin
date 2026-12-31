@@ -5,6 +5,9 @@
 }
 
 .stage {
+  /* Room that the screens of text keep for the toolbar. */
+  --toolbar-height: 84px;
+
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -16,8 +19,9 @@
   right: 0;
   left: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 16px 24px;
   /* The empty space between the controls still turns the PC. */
   pointer-events: none;
@@ -46,6 +50,23 @@
   border-left: 1px solid var(--border);
   background: var(--surface);
   scrollbar-gutter: stable;
+}
+
+.toolbar[data-over='text'] {
+  /* Text scrolls under it. */
+  background: var(--bg);
+}
+
+/* The four screens go under the title. */
+@media (max-width: 1240px) {
+  .stage {
+    --toolbar-height: 124px;
+  }
+
+  .actions {
+    justify-content: space-between;
+    width: 100%;
+  }
 }
 
 @media (max-width: 767px) {

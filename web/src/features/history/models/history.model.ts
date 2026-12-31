@@ -21,6 +21,12 @@ export interface CurveView {
   max: number
 }
 
+/** Something that happened, shown on the curves. */
+export interface HistoryEvent {
+  at: number
+  label: string
+}
+
 export interface HistoryView {
   range: HistoryRange
   from: number

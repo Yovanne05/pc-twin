@@ -2,6 +2,7 @@ using System.IO.Pipes;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PcTwin.Infrastructure.Transport;
+using PcTwin.Service.Games;
 using PcTwin.Service.Sensors;
 
 namespace PcTwin.Service.Streaming;
@@ -9,6 +10,7 @@ namespace PcTwin.Service.Streaming;
 /// <summary>Sends a snapshot at a fixed interval while the app is connected; reads no sensor otherwise.</summary>
 internal sealed partial class SnapshotStreamWorker(
     ISensorReader reader,
+    IFrameMeter frames,
     SnapshotStreamOptions options,
     ILogger<SnapshotStreamWorker> logger) : BackgroundService
 {
@@ -40,6 +42,7 @@ internal sealed partial class SnapshotStreamWorker(
         }
         finally
         {
+            frames.Stop();
             Release(pipe);
         }
     }
@@ -49,7 +52,8 @@ internal sealed partial class SnapshotStreamWorker(
         using var timer = new PeriodicTimer(options.Interval);
         do
         {
-            await SnapshotFraming.WriteAsync(pipe, reader.Read(), ct).WaitAsync(options.WriteTimeout, ct);
+            var snapshot = reader.Read() with { Frames = frames.Read() };
+            await SnapshotFraming.WriteAsync(pipe, snapshot, ct).WaitAsync(options.WriteTimeout, ct);
         }
         while (await timer.WaitForNextTickAsync(ct));
     }

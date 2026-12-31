@@ -69,6 +69,17 @@ describe('toFindingView', () => {
     'LOW_REFRESH_RATE',
     'LOW_MEMORY_SPEED',
     'RESIZABLE_BAR_OFF',
+    'DRIVE_WORN_OUT',
+    'DISK_ERRORS',
+    'HARDWARE_ERRORS',
+    'BLUE_SCREENS',
+    'UNEXPECTED_SHUTDOWNS',
+    'DISPLAY_DRIVER_RESETS',
+    'GPU_SLOWED_BY_HEAT',
+    'GPU_SLOWED_BY_POWER_SUPPLY',
+    'POWER_SUPPLY_TIGHT',
+    'GPU_LINK_REDUCED',
+    'POWER_SAVER_PLAN',
   ])('explains %s and gives an advice', (code) => {
     const part = { id: 'part', name: 'Part', kind: 'GPU' as const, sensors: [] }
 

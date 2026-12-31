@@ -5,6 +5,7 @@ internal sealed record SettingsState(
     bool IsServiceAvailable,
     SettingChange Change,
     HistoryState History,
-    bool IsHeatAlertEnabled);
+    bool IsHeatAlertEnabled,
+    bool IsFrameRateEnabled);
 
 internal sealed record HistoryState(bool IsEnabled, DateTimeOffset? LastRecordedAt, long SizeBytes);

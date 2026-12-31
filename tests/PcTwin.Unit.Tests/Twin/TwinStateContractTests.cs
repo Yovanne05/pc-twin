@@ -22,7 +22,8 @@ public class TwinStateContractTests
             new HardwareComponent("/motherboard", "MSI B550-A PRO", ComponentKind.Motherboard,
             [
                 new SensorReading("/lpc/nct6687d/0/fan/0", "CPU Fan", SensorKind.Fan, 1250),
-            ]));
+            ])) with
+        { Frames = [new FrameRate(4242, 143.8, 9.4)] };
         var fixture = await File.ReadAllTextAsync(
             Path.Combine(AppContext.BaseDirectory, "fixtures", "twin-state.json"),
             TestContext.Current.CancellationToken);

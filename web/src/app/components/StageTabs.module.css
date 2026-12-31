@@ -1,0 +1,36 @@
+.tabs {
+  display: flex;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--radius) - 1px);
+  background: none;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Four names and the settings fit in the smallest window without the icons. */
+@media (max-width: 1240px) {
+  .tabs svg {
+    display: none;
+  }
+}
+
+.tabs button:hover {
+  background: var(--surface);
+}
+
+.tabs button[aria-current] {
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 600;
+}

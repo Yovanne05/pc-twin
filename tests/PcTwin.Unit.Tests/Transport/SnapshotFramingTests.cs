@@ -39,12 +39,13 @@ public class SnapshotFramingTests
     [Theory]
     [InlineData("not json")]
     [InlineData("null")]
-    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z","components":[]}""")]
-    [InlineData("""{"protocolVersion":1,"capturedAt":"2026-12-30T18:00:00Z"}""")]
-    [InlineData("""{"protocolVersion":1,"capturedAt":"2026-12-30T18:00:00Z","components":[null]}""")]
-    [InlineData("""{"protocolVersion":1,"capturedAt":"2026-12-30T18:00:00Z","components":[],"extra":1}""")]
-    [InlineData("""{"protocolVersion":1,"capturedAt":"2026-12-30T18:00:00Z","components":[{"id":"","name":"x","kind":"CPU","sensors":[]}]}""")]
-    [InlineData("""{"protocolVersion":1,"capturedAt":"2026-12-30T18:00:00Z","components":[{"id":"x","name":"x","kind":"TOASTER","sensors":[]}]}""")]
+    [InlineData("""{"protocolVersion":1,"capturedAt":"2026-12-30T18:00:00Z","components":[],"frames":[]}""")]
+    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z"}""")]
+    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z","components":[null],"frames":[]}""")]
+    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z","components":[],"frames":[],"extra":1}""")]
+    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z","components":[{"id":"","name":"x","kind":"CPU","sensors":[]}],"frames":[]}""")]
+    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z","components":[{"id":"x","name":"x","kind":"TOASTER","sensors":[]}],"frames":[]}""")]
+    [InlineData("""{"protocolVersion":2,"capturedAt":"2026-12-30T18:00:00Z","components":[],"frames":[{"processId":1,"framesPerSecond":0,"slowestMilliseconds":1}]}""")]
     public async Task ReadAsync_InvalidPayload_IsRefused(string json) =>
         await Assert.ThrowsAsync<InvalidDataException>(() => SnapshotFraming.ReadAsync(Frame(json), Ct));
 

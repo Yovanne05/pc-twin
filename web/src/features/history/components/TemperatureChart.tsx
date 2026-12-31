@@ -1,13 +1,25 @@
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { CHART_MARGIN, createScale, findNearest, listInstants, toLinePath } from '../lib/chartScale'
+import {
+  CHART_MARGIN,
+  createScale,
+  findNearest,
+  listInstants,
+  toLinePath,
+  type ChartScale,
+} from '../lib/chartScale'
 import { RANGE_LABELS } from '../lib/historyTexts'
-import type { CurveView, HistoryView } from '../models/history.model'
+import type { CurveView, HistoryEvent, HistoryView } from '../models/history.model'
 import { ChartAxes } from './ChartAxes'
 import { ChartTooltip } from './ChartTooltip'
 import styles from './TemperatureChart.module.css'
 import { useElementSize } from '../hooks/useElementSize'
 
-export function TemperatureChart({ history }: { history: HistoryView }) {
+interface TemperatureChartProps {
+  history: HistoryView
+  events: HistoryEvent[]
+}
+
+export function TemperatureChart({ history, events }: TemperatureChartProps) {
   const [ref, { width, height }] = useElementSize()
   const [hoveredAt, setHoveredAt] = useState<number | null>(null)
   const curves = useMemo(() => history.curves.filter(({ slot }) => slot !== null), [history])
@@ -46,6 +58,7 @@ export function TemperatureChart({ history }: { history: HistoryView }) {
         onBlur={() => setHoveredAt(null)}
       >
         <ChartAxes scale={scale} range={history.range} width={width} height={height} />
+        <EventMarks events={events} scale={scale} height={height} />
         {hoveredAt !== null && (
           <line
             className={styles.crosshair}
@@ -85,6 +98,25 @@ export function TemperatureChart({ history }: { history: HistoryView }) {
       )}
     </div>
   )
+}
+
+interface EventMarksProps {
+  events: HistoryEvent[]
+  scale: ChartScale
+  height: number
+}
+
+function EventMarks({ events, scale, height }: EventMarksProps) {
+  return events.map(({ at, label }) => (
+    <line
+      key={`${at}:${label}`}
+      className={styles.event}
+      x1={scale.x(at)}
+      x2={scale.x(at)}
+      y1={CHART_MARGIN.top}
+      y2={height - CHART_MARGIN.bottom}
+    />
+  ))
 }
 
 function readAt(curves: CurveView[], at: number) {

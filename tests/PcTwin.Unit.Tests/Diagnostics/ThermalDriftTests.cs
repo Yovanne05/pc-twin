@@ -1,4 +1,3 @@
-using PcTwin.Core.Configuration;
 using PcTwin.Core.Diagnostics;
 using PcTwin.Core.Diagnostics.Rules;
 using PcTwin.Core.Hardware;
@@ -36,8 +35,7 @@ public class ThermalDriftTests
     public void Rule_DriftOfAPresentComponent_IsReported(double celsius, string component, bool isReported)
     {
         var pc = Snapshots.Of(new HardwareComponent("/cpu", "AMD Ryzen 5 5600", ComponentKind.Cpu, []));
-        var facts = new DiagnosticFacts(
-            SystemConfiguration.Unknown, [new ThermalDrift(component, ComponentKind.Cpu, celsius)]);
+        var facts = new DiagnosticFacts { Drifts = [new ThermalDrift(component, ComponentKind.Cpu, celsius)] };
 
         Assert.Equal(isReported ? 1 : 0, new ThermalDriftRule().Evaluate(pc, facts).Count());
     }

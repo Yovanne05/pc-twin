@@ -8,7 +8,7 @@ export function createDemoState(tick: number): TwinState {
   return {
     status: 'CONNECTED',
     snapshot: {
-      protocolVersion: 1,
+      protocolVersion: 2,
       capturedAt: new Date().toISOString(),
       components: [
         demoComponent('CPU', 'Processeur de démo', [
@@ -30,14 +30,17 @@ export function createDemoState(tick: number): TwinState {
         demoComponent('MEMORY', 'Mémoire de démo', [['LOAD', 'Memory', 54 + wave * 3]]),
         demoComponent('STORAGE', 'SSD de démo', [
           ['TEMPERATURE', 'Composite', 45 + wave * 2],
-          ['LOAD', 'Used Space', 71],
+          ['LOAD', 'Used Space', 93],
+          ['LIFE', 'Life', 97],
         ]),
       ],
+      frames: [],
     },
     findings: [
       ...(cpuTemperature >= 85
         ? [demoFinding('HIGH_TEMPERATURE', 'WARNING', 'CPU', cpuTemperature, 85)]
         : []),
+      demoFinding('STORAGE_ALMOST_FULL', 'WARNING', 'STORAGE', 93, 90),
       demoFinding('LOW_REFRESH_RATE', 'INFO', 'GPU', 60, 240),
     ],
   }

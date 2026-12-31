@@ -14,9 +14,12 @@ interface FindingListProps {
   findings: FindingView[]
   components: ComponentView[]
   onSelect: (componentId: string) => void
+  /** Button shown under a finding, when the app can repair it. */
+  renderAction?: (finding: FindingView) => ReactNode
 }
 
-export function FindingList({ findings, components, onSelect }: FindingListProps) {
+export function FindingList(props: FindingListProps) {
+  const { findings, components, onSelect, renderAction } = props
   return (
     <section aria-labelledby="findings-title">
       <h2 id="findings-title" className={styles.title}>
@@ -29,6 +32,7 @@ export function FindingList({ findings, components, onSelect }: FindingListProps
           {findings.map((finding) => (
             <li key={finding.key}>
               <FindingCard finding={finding} onSelect={onSelect} />
+              {renderAction?.(finding)}
             </li>
           ))}
         </ul>

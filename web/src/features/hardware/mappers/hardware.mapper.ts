@@ -11,7 +11,7 @@ import type {
   SensorView,
 } from '../models/hardware.model'
 
-const GROUP_ORDER: SensorKind[] = ['TEMPERATURE', 'LOAD', 'FAN', 'POWER', 'CLOCK']
+const GROUP_ORDER: SensorKind[] = ['TEMPERATURE', 'LOAD', 'LIFE', 'FAN', 'POWER', 'CLOCK']
 const MAIN_SENSORS = 4
 
 /** The one load that sums up a component, by its LibreHardwareMonitor name. */
@@ -45,6 +45,7 @@ export function toFindingView(finding: Finding, components: HardwareComponent[])
   const component = components.find((candidate) => candidate.id === finding.componentId)
   const base = {
     key: `${finding.code}:${finding.componentId}`,
+    code: finding.code,
     componentId: finding.componentId,
     severity: finding.severity,
   }
@@ -60,7 +61,7 @@ export function toFindingView(finding: Finding, components: HardwareComponent[])
 
 /** A temperature, power or clock at zero is not a measure: it is what a missing driver looks like. */
 function isRead({ kind, value }: SensorReading): boolean {
-  return kind === 'LOAD' || kind === 'FAN' || value > 0
+  return kind === 'LOAD' || kind === 'FAN' || kind === 'LIFE' || value > 0
 }
 
 function toLoadView({ kind, sensors }: HardwareComponent): LoadView | null {

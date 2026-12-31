@@ -38,7 +38,8 @@ internal sealed class LibreHardwareSensorReader : ISensorReader, IDisposable
         return new HardwareSnapshot(
             HardwareSnapshot.CurrentProtocolVersion,
             _timeProvider.GetUtcNow(),
-            components);
+            components,
+            Frames: []);
     }
 
     public void Dispose() => _computer.Close();
@@ -66,7 +67,7 @@ internal sealed class LibreHardwareSensorReader : ISensorReader, IDisposable
             return null;
         }
 
-        return SensorMapper.ToSensorKind(sensor.SensorType) is { } kind
+        return SensorMapper.ToSensorKind(sensor.SensorType, sensor.Name) is { } kind
             ? new SensorReading(sensor.Identifier.ToString(), sensor.Name, kind, Math.Round(value, 1))
             : null;
     }

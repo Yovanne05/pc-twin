@@ -1,4 +1,4 @@
-export type SettingName = 'HISTORY'
+export type SettingName = 'HISTORY' | 'FRAME_RATE'
 
 /** Result of the last change asked by the user. */
 export type SettingChange = 'IDLE' | 'PENDING' | 'CANCELLED' | 'FAILED'
@@ -14,4 +14,5 @@ export interface SettingsState {
   change: SettingChange
   history: HistoryState
   isHeatAlertEnabled: boolean
+  isFrameRateEnabled: boolean
 }

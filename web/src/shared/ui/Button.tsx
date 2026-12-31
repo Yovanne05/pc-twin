@@ -2,13 +2,13 @@ import type { ComponentProps } from 'react'
 import { AppIcon, type IconName } from './AppIcon'
 import styles from './Button.module.css'
 
-interface ButtonProps extends Omit<ComponentProps<'button'>, 'type' | 'className'> {
+interface ButtonProps extends Omit<ComponentProps<'button'>, 'className'> {
   icon: IconName
 }
 
-export function Button({ icon, children, ...props }: ButtonProps) {
+export function Button({ icon, children, type = 'button', ...props }: ButtonProps) {
   return (
-    <button type="button" className={styles.button} {...props}>
+    <button type={type} className={styles.button} {...props}>
       <AppIcon name={icon} />
       {children}
     </button>

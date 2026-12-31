@@ -68,9 +68,40 @@ public class ConfigurationRulesTests
     {
         var pc = Snapshots.Of(new HardwareComponent("/gpu", card, ComponentKind.Gpu, []));
 
-        var findings = new ResizableBarRule().Evaluate(pc, With(apertures: [new(card, megabytes * Megabyte)]));
+        var findings = new ResizableBarRule().Evaluate(pc, With(cards: [new(card, megabytes * Megabyte, 16, 16, GraphicsSlowdown.None)]));
 
         Assert.Equal(isReported ? 1 : 0, findings.Count());
+    }
+
+    [Theory]
+    [InlineData(8, 16, true)]
+    [InlineData(16, 16, false)]
+    [InlineData(0, 0, false)]
+    public void GraphicsLink_FewerLanesThanPossible_IsReported(int width, int highest, bool isReported)
+    {
+        var card = new GraphicsCard("NVIDIA GeForce RTX 5070", 0, width, highest, GraphicsSlowdown.None);
+
+        Assert.Equal(isReported ? 1 : 0, new GraphicsLinkRule().Evaluate(_pc, With(cards: [card])).Count());
+    }
+
+    [Theory]
+    [InlineData(GraphicsSlowdown.Heat, GraphicsSlowdownRule.HeatCode)]
+    [InlineData(GraphicsSlowdown.PowerSupply, GraphicsSlowdownRule.PowerCode)]
+    [InlineData(GraphicsSlowdown.PowerLimit, null)]
+    public void GraphicsSlowdown_OnlyAnAbnormalReason_IsReported(GraphicsSlowdown slowdown, string? code)
+    {
+        var card = new GraphicsCard("NVIDIA GeForce RTX 5070", 0, 16, 16, slowdown);
+
+        Assert.Equal(code, new GraphicsSlowdownRule().Evaluate(_pc, With(cards: [card])).SingleOrDefault()?.Code);
+    }
+
+    [Fact]
+    public void PowerPlan_PowerSaver_IsReported()
+    {
+        var pc = Snapshots.Of(Snapshots.Component(ComponentKind.Cpu, 50));
+        var facts = new DiagnosticFacts { Configuration = new SystemConfiguration { IsPowerSaverActive = true } };
+
+        Assert.Equal(PowerPlanRule.Code, Assert.Single(new PowerPlanRule().Evaluate(pc, facts)).Code);
     }
 
     [Fact]
@@ -78,6 +109,14 @@ public class ConfigurationRulesTests
         Assert.Empty(DiagnosticEngine.CreateDefault().Analyze(_pc, DiagnosticFacts.None));
 
     private static DiagnosticFacts With(
-        DisplayRefreshRate[]? displays = null, MemoryModule[]? modules = null, GraphicsAperture[]? apertures = null) =>
-        new(new SystemConfiguration(displays ?? [], modules ?? [], apertures ?? []), []);
+        DisplayRefreshRate[]? displays = null, MemoryModule[]? modules = null, GraphicsCard[]? cards = null) =>
+        new()
+        {
+            Configuration = new SystemConfiguration
+            {
+                Displays = displays ?? [],
+                MemoryModules = modules ?? [],
+                GraphicsCards = cards ?? [],
+            },
+        };
 }

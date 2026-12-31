@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { Switch } from '@/shared/ui/Switch'
 import styles from './SettingSwitch.module.css'
 
 interface SettingSwitchProps {
@@ -18,19 +19,13 @@ export function SettingSwitch(props: SettingSwitchProps) {
   return (
     <section className={styles.card}>
       <h3 id={`${id}-title`}>{title}</h3>
-      <button
-        type="button"
-        role="switch"
-        className={styles.switch}
-        aria-checked={isOn}
-        aria-labelledby={`${id}-title`}
-        aria-describedby={`${id}-description`}
-        disabled={isDisabled}
-        onClick={() => onChange(!isOn)}
-      >
-        <span className={styles.stateLabel}>{isOn ? 'Activé' : 'Désactivé'}</span>
-        <span className={styles.track} aria-hidden="true" />
-      </button>
+      <Switch
+        labelledBy={`${id}-title`}
+        describedBy={`${id}-description`}
+        isOn={isOn}
+        isDisabled={isDisabled}
+        onChange={onChange}
+      />
       <div className={styles.body}>
         <p id={`${id}-description`}>{description}</p>
         {children}

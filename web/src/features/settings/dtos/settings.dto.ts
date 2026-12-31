@@ -11,6 +11,7 @@ export const settingsStateSchema = z.strictObject({
     sizeBytes: z.number().int().nonnegative(),
   }),
   isHeatAlertEnabled: z.boolean(),
+  isFrameRateEnabled: z.boolean(),
 }) satisfies z.ZodType<SettingsState>
 
 /** Mirror of the C# `SetSettingRequest`. */

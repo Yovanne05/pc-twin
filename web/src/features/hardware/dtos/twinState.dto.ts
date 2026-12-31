@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /** Mirror of the C# `TwinState`. Both sides are tested against tests/fixtures/twin-state.json. */
 const componentKindSchema = z.enum(['CPU', 'GPU', 'MEMORY', 'MOTHERBOARD', 'STORAGE'])
-const sensorKindSchema = z.enum(['TEMPERATURE', 'LOAD', 'POWER', 'FAN', 'CLOCK'])
+const sensorKindSchema = z.enum(['TEMPERATURE', 'LOAD', 'POWER', 'FAN', 'CLOCK', 'LIFE'])
 const severitySchema = z.enum(['INFO', 'WARNING', 'CRITICAL'])
 
 const sensorSchema = z.strictObject({
@@ -19,10 +19,18 @@ const componentSchema = z.strictObject({
   sensors: z.array(sensorSchema),
 })
 
+/** Images shown by a program during the last second. */
+const frameRateSchema = z.strictObject({
+  processId: z.number().int(),
+  framesPerSecond: z.number().positive(),
+  slowestMilliseconds: z.number().positive(),
+})
+
 const snapshotSchema = z.strictObject({
-  protocolVersion: z.literal(1),
+  protocolVersion: z.literal(2),
   capturedAt: z.iso.datetime({ offset: true }),
   components: z.array(componentSchema),
+  frames: z.array(frameRateSchema),
 })
 
 const findingSchema = z.strictObject({

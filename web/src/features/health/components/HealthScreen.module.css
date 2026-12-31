@@ -1,0 +1,50 @@
+.list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+  padding: 8px 16px;
+}
+
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.list time,
+.muted {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.incident,
+.ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.incident svg {
+  color: var(--warning);
+}
+
+.ok svg {
+  color: var(--success);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}

@@ -1,4 +1,5 @@
 using System.Globalization;
+using PcTwin.App.Twin;
 using PcTwin.Core.Alerts;
 using PcTwin.Core.Diagnostics;
 using PcTwin.Core.Hardware;
@@ -9,6 +10,7 @@ namespace PcTwin.App.Alerts;
 
 /// <summary>Warns with a Windows notification when a component stays too hot, even behind a game.</summary>
 internal sealed class HeatAlerter(HeatAlertPolicy policy, PreferencesFile preferences, IAlertDisplay display)
+    : ITwinObserver
 {
     public void Update(TwinState state)
     {

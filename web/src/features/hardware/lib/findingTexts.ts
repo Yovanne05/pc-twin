@@ -42,4 +42,60 @@ export const FINDING_TEXTS: Record<
     advice:
       'Dans le BIOS, active « Above 4G Decoding » puis « Re-Size BAR ». Tu peux gagner quelques images par seconde dans certains jeux.',
   }),
+  DRIVE_WORN_OUT: (_, measured) => ({
+    title: `Disque usé : il lui reste ${measured}\u00a0% de durée de vie`,
+    advice:
+      'Sauvegarde tes fichiers maintenant et prévois de le remplacer. Il peut encore durer, mais une panne devient plus probable.',
+  }),
+  DISK_ERRORS: (_, measured) => ({
+    title: `${measured}\u00a0erreur(s) de disque en 7 jours`,
+    advice:
+      'Sauvegarde tes fichiers maintenant. Vérifie ensuite le câble du disque ou la fixation du SSD, puis remplace-le si ça continue.',
+  }),
+  HARDWARE_ERRORS: (_, measured) => ({
+    title: `${measured}\u00a0erreur(s) matérielle(s) signalée(s) par Windows en 7 jours`,
+    advice:
+      'Un overclocking, un undervolt ou un profil XMP trop poussé est la cause la plus courante : reviens aux réglages d’origine du BIOS pour comparer.',
+  }),
+  BLUE_SCREENS: (_, measured) => ({
+    title: `${measured}\u00a0écran(s) bleu(s) en 7 jours`,
+    advice:
+      'Mets à jour le pilote graphique et le BIOS. Regarde dans l’historique si le PC chauffait au même moment.',
+  }),
+  UNEXPECTED_SHUTDOWNS: (_, measured) => ({
+    title: `${measured}\u00a0arrêts brutaux en 7 jours`,
+    advice:
+      'Si ce n’est ni une coupure de courant ni toi, regarde la température juste avant dans l’historique, puis l’alimentation et ses câbles.',
+  }),
+  DISPLAY_DRIVER_RESETS: (_, measured) => ({
+    title: `Le pilote graphique a planté ${measured}\u00a0fois en 7 jours`,
+    advice:
+      'Réinstalle le pilote graphique en « installation propre » et enlève l’overclocking de la carte si tu en as un.',
+  }),
+  GPU_SLOWED_BY_HEAT: (_, measured) => ({
+    title:
+      measured === '0'
+        ? 'La carte graphique ralentit à cause de la chaleur'
+        : `La carte graphique ralentit à cause de la chaleur (${measured}\u00a0°C)`,
+    advice: HEAT_ADVICE.GPU,
+  }),
+  GPU_SLOWED_BY_POWER_SUPPLY: () => ({
+    title: 'La carte graphique est freinée par son alimentation',
+    advice:
+      'PC éteint, vérifie que ses câbles d’alimentation sont enfoncés à fond, avec un câble par prise. Si ça continue, l’alimentation est peut-être trop faible.',
+  }),
+  POWER_SUPPLY_TIGHT: (_, measured, threshold) => ({
+    title: `Alimentation presque au maximum : ${measured}\u00a0W sur ${threshold}\u00a0W`,
+    advice:
+      'Le PC peut s’éteindre d’un coup en plein jeu. Compte l’alimentation dans ton prochain achat, surtout avant une carte graphique plus puissante.',
+  }),
+  GPU_LINK_REDUCED: (_, measured, threshold) => ({
+    title: `Carte graphique branchée en x${measured} au lieu de x${threshold}`,
+    advice:
+      'Vérifie qu’elle est dans le premier port PCIe et bien enfoncée. Sur certaines cartes mères, un deuxième SSD prend une partie des lignes : dans ce cas, c’est normal.',
+  }),
+  POWER_SAVER_PLAN: () => ({
+    title: 'Windows est en mode économie d’énergie',
+    advice: 'Ce mode ralentit le processeur. Le mode équilibré suffit pour jouer.',
+  }),
 }

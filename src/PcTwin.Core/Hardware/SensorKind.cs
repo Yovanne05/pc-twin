@@ -17,4 +17,7 @@ public enum SensorKind
 
     /// <summary>Megahertz.</summary>
     Clock,
+
+    /// <summary>Life left of a drive, in percent.</summary>
+    Life,
 }

@@ -1,5 +1,5 @@
 export type ComponentKind = 'CPU' | 'GPU' | 'MEMORY' | 'MOTHERBOARD' | 'STORAGE'
-export type SensorKind = 'TEMPERATURE' | 'LOAD' | 'POWER' | 'FAN' | 'CLOCK'
+export type SensorKind = 'TEMPERATURE' | 'LOAD' | 'POWER' | 'FAN' | 'CLOCK' | 'LIFE'
 /** `INFO`: nothing is wrong, but the PC could do better. */
 export type Severity = 'INFO' | 'WARNING' | 'CRITICAL'
 
@@ -45,6 +45,8 @@ export interface ComponentView {
 
 export interface FindingView {
   key: string
+  /** Name of the rule, to know which repair fits. */
+  code: string
   componentId: string
   severity: Severity
   title: string

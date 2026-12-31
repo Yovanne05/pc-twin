@@ -57,6 +57,13 @@ export function SettingsPanel(props: SettingsPanelProps) {
             <p>{describeHistory(settings.history)}</p>
           </SettingSwitch>
           <SettingSwitch
+            title="Images par seconde en jeu"
+            description="Compte les images des jeux DirectX grâce au suivi intégré à Windows, sans rien injecter dans le jeu. Un anti-triche peut quand même s’en méfier : coupe ce réglage avant un jeu en ligne si tu as un doute."
+            isOn={settings.isFrameRateEnabled}
+            isDisabled={!settings.isServiceAvailable || settings.change === 'PENDING'}
+            onChange={(isOn) => onChange('FRAME_RATE', isOn)}
+          />
+          <SettingSwitch
             title="Alerte de surchauffe"
             description="Affiche une notification Windows quand un composant reste trop chaud plus de 30 secondes. En plein écran, Windows peut la masquer : un son te prévient quand même. PC Twin doit rester ouvert, même réduit."
             isOn={settings.isHeatAlertEnabled}

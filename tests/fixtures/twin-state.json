@@ -1,7 +1,7 @@
 {
   "status": "CONNECTED",
   "snapshot": {
-    "protocolVersion": 1,
+    "protocolVersion": 2,
     "capturedAt": "2026-12-30T18:00:00+00:00",
     "components": [
       {
@@ -21,7 +21,8 @@
           { "id": "/lpc/nct6687d/0/fan/0", "name": "CPU Fan", "kind": "FAN", "value": 1250 }
         ]
       }
-    ]
+    ],
+    "frames": [{ "processId": 4242, "framesPerSecond": 143.8, "slowestMilliseconds": 9.4 }]
   },
   "findings": [
     { "code": "HIGH_TEMPERATURE", "severity": "WARNING", "componentId": "/amdcpu/0", "measuredValue": 88.5, "threshold": 85 }

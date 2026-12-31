@@ -1,0 +1,31 @@
+.notice,
+.question {
+  display: grid;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.notice {
+  padding: 16px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.offer {
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions:empty {
+  display: none;
+}
+
+.actions button {
+  max-width: 100%;
+}

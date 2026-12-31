@@ -4,7 +4,7 @@
   gap: 16px;
   height: 100%;
   /* The toolbar floats above. */
-  padding: 80px 24px 24px;
+  padding: var(--toolbar-height) 24px 24px;
   overflow-y: auto;
 }
 
@@ -48,7 +48,8 @@
 
 .content {
   display: grid;
-  grid-template-rows: minmax(240px, 1fr) auto;
+  grid-template-rows: minmax(240px, 1fr);
+  grid-auto-rows: max-content;
   gap: 16px;
   min-height: 0;
   transition: opacity 150ms ease-out;
@@ -60,4 +61,22 @@
 
 .note {
   color: var(--text-muted);
+}
+
+.events {
+  display: grid;
+  gap: 4px;
+  max-height: 96px;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+
+.events li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.events svg {
+  color: var(--danger);
 }

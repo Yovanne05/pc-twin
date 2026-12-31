@@ -8,4 +8,7 @@ public enum ServiceSetting
 {
     /// <summary>Record the measures as soon as the PC starts.</summary>
     History,
+
+    /// <summary>Count the images shown by the games.</summary>
+    FrameRate,
 }

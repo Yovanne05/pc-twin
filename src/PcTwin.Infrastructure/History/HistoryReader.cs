@@ -31,6 +31,26 @@ public sealed class HistoryReader(DataPaths paths)
     public IReadOnlyList<ThermalDrift> ReadThermalDrifts(DateTimeOffset now) =>
         Read(connection => ReadDrifts(connection, now), []);
 
+    /// <summary>Highest power of the processor and the graphics card together, in watts. Slow: not for the interface thread.</summary>
+    public int? ReadPeakPower(DateTimeOffset since) => Read<int?>(
+        connection =>
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                WITH packages AS (
+                    SELECT minute, component_name, max(max_value) AS watts
+                    FROM samples JOIN sensors ON sensors.id = sensor_id
+                    WHERE minute >= $since AND sensor_kind = 'Power' AND component_kind IN ('Cpu', 'Gpu')
+                    GROUP BY minute, component_name
+                ),
+                totals AS (SELECT sum(watts) AS watts FROM packages GROUP BY minute)
+                SELECT max(watts) FROM totals
+                """;
+            command.Parameters.AddWithValue("$since", since.ToUnixTimeSeconds());
+            return command.ExecuteScalar() is double watts ? (int)Math.Round(watts) : null;
+        },
+        null);
+
     private static List<TemperatureSeries> ReadSeries(SqliteConnection connection, HistoryWindow window)
     {
         using var command = connection.CreateCommand();

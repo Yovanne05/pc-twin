@@ -46,6 +46,7 @@ internal static class ProbeReport
         SensorKind.Power => "W",
         SensorKind.Fan => "tr/min",
         SensorKind.Clock => "MHz",
+        SensorKind.Life => "%",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown sensor kind."),
     };
 }

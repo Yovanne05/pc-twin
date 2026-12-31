@@ -14,6 +14,7 @@ export const UNITS: Record<SensorKind, string> = {
   POWER: 'W',
   FAN: 'tr/min',
   CLOCK: 'MHz',
+  LIFE: '%',
 }
 
 export const GROUP_LABELS: Record<SensorKind, string> = {
@@ -22,6 +23,7 @@ export const GROUP_LABELS: Record<SensorKind, string> = {
   POWER: 'Consommation',
   FAN: 'Ventilateurs',
   CLOCK: 'Fréquences',
+  LIFE: 'Durée de vie restante',
 }
 
 export const HEAT_ADVICE: Record<ComponentKind, string> = {

@@ -1,0 +1,46 @@
+{
+  "currentGame": "RDR2",
+  "sessions": [
+    {
+      "game": "Cyberpunk2077",
+      "startedAt": "2026-12-30T20:00:00+00:00",
+      "minutes": 95,
+      "limit": "CPU",
+      "limitPercent": 82,
+      "framesPerSecond": 118.4,
+      "stutters": 12,
+      "cpuLoad": 71,
+      "gpuLoad": 78,
+      "highestCpuCelsius": 81,
+      "highestGpuCelsius": 66,
+      "highestMemoryLoad": 62,
+      "wasGpuSlowedByHeat": false,
+      "backgroundPrograms": [{ "name": "chrome", "percent": 6.5 }]
+    },
+    {
+      "game": "GoW",
+      "startedAt": "2026-12-29T20:00:00+00:00",
+      "minutes": 40,
+      "limit": "UNCLEAR",
+      "limitPercent": 0,
+      "framesPerSecond": null,
+      "stutters": null,
+      "cpuLoad": null,
+      "gpuLoad": null,
+      "highestCpuCelsius": null,
+      "highestGpuCelsius": null,
+      "highestMemoryLoad": null,
+      "wasGpuSlowedByHeat": false,
+      "backgroundPrograms": []
+    }
+  ],
+  "advice": { "target": "CPU", "matchingSessions": 4, "sessionCount": 5 },
+  "lastChange": { "at": "2026-12-30T19:00:00+00:00", "label": "Profil XMP 2" },
+  "comparisons": [
+    {
+      "game": "Cyberpunk2077",
+      "before": { "sessionCount": 3, "framesPerSecond": 104, "cpuCelsius": 84, "gpuCelsius": 67 },
+      "after": { "sessionCount": 1, "framesPerSecond": 118, "cpuCelsius": 81, "gpuCelsius": null }
+    }
+  ]
+}

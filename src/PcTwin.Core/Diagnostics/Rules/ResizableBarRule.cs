@@ -15,12 +15,12 @@ public sealed partial class ResizableBarRule : IDiagnosticRule
     public IEnumerable<Finding> Evaluate(HardwareSnapshot snapshot, DiagnosticFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        return from aperture in facts.Configuration.GraphicsApertures
-               where aperture.Bytes is > 0 and <= ClosedBytes && SupportedCard().IsMatch(aperture.CardName)
-               let card = snapshot.Find(ComponentKind.Gpu, aperture.CardName)
+        return from link in facts.Configuration.GraphicsCards
+               where link.ApertureBytes is > 0 and <= ClosedBytes && SupportedCard().IsMatch(link.Name)
+               let card = snapshot.Find(ComponentKind.Gpu, link.Name)
                where card is not null
                select new Finding(
-                   Code, FindingSeverity.Info, card.Id, aperture.Bytes / BytesPerMegabyte, ClosedBytes / BytesPerMegabyte);
+                   Code, FindingSeverity.Info, card.Id, link.ApertureBytes / BytesPerMegabyte, ClosedBytes / BytesPerMegabyte);
     }
 
     // Older cards do not have it: the advice would be impossible to follow.

@@ -59,6 +59,21 @@ public sealed class HistoryReaderTests : IDisposable
             new HistoryReader(_data.Paths).ReadThermalDrifts(_now));
     }
 
+    [Fact]
+    public void ReadPeakPower_ProcessorAndCard_AreAddedInTheSameMinute()
+    {
+        Assert.Null(new HistoryReader(_data.Paths).ReadPeakPower(_now.AddDays(-30)));
+
+        Save(_now.AddDays(-1), Power(ComponentKind.Cpu, 70), Power(ComponentKind.Gpu, 200));
+        Save(_now, Power(ComponentKind.Cpu, 90), Power(ComponentKind.Gpu, 30));
+        Save(_now.AddDays(-40), Power(ComponentKind.Gpu, 900));
+
+        Assert.Equal(270, new HistoryReader(_data.Paths).ReadPeakPower(_now.AddDays(-30)));
+    }
+
+    private static MeasureSummary Power(ComponentKind kind, double watts) =>
+        new($"Test {kind}", kind, $"{kind}/power", "Package", SensorKind.Power, watts / 2, watts / 2, watts, 12);
+
     private void Save(DateTimeOffset minute, params MeasureSummary[] measures) =>
         new HistoryWriter(_data.Paths).Save(sessionId: 1, new MinuteSummary(minute, measures), minute);
 

@@ -11,4 +11,7 @@ internal enum PageMessageType
     Settings,
     Update,
     History,
+    Health,
+    Games,
+    Fix,
 }

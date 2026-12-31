@@ -3,6 +3,7 @@ using PcTwin.App.Diagnostics;
 using PcTwin.Core.Configuration;
 using PcTwin.Core.Diagnostics;
 using PcTwin.Infrastructure.History;
+using PcTwin.Infrastructure.Settings;
 using PcTwin.Integration.Tests.Support;
 
 namespace PcTwin.Integration.Tests.Configuration;
@@ -20,11 +21,38 @@ public class WindowsConfigurationTests
     }
 
     [Fact]
+    public void SetHertz_UnknownScreen_IsRefused() =>
+        Assert.False(Displays.SetHertz(@"\\.\NO_SUCH_SCREEN", 60, isSaved: false));
+
+    [Fact]
+    public void PowerPlan_ActivatedAgain_IsTheSame()
+    {
+        var plan = PowerPlans.ReadActive();
+
+        Assert.NotNull(plan);
+        Assert.True(PowerPlans.Activate(plan.Value));
+        Assert.Equal(plan, PowerPlans.ReadActive());
+    }
+
+    [Theory]
+    [InlineData(0x01, GraphicsSlowdown.None)]
+    [InlineData(0x04, GraphicsSlowdown.PowerLimit)]
+    [InlineData(0x20, GraphicsSlowdown.Heat)]
+    [InlineData(0x40 | 0x80, GraphicsSlowdown.Heat | GraphicsSlowdown.PowerSupply)]
+    public void ToSlowdown_ReasonsOfTheDriver_KeepsTheUsefulOnes(ulong reasons, GraphicsSlowdown expected) =>
+        Assert.Equal(expected, NvidiaDriver.ToSlowdown(reasons));
+
+    [Fact]
     public async Task RefreshAsync_ScreenSettingChanged_IsSeen()
     {
         using var data = new TemporaryData();
         var pc = new FakeConfiguration();
-        var feed = new DiagnosticFactsFeed(pc, new HistoryReader(data.Paths), TimeProvider.System);
+        var feed = new DiagnosticFactsFeed(
+            pc,
+            new FakeIncidents(),
+            new HistoryReader(data.Paths),
+            new PreferencesFile(data.Paths.Folder),
+            TimeProvider.System);
         Assert.Equal(DiagnosticFacts.None, feed.Current);
 
         await feed.RefreshAsync(TestContext.Current.CancellationToken);
@@ -39,6 +67,6 @@ public class WindowsConfigurationTests
     {
         public int Hertz { get; set; } = 60;
 
-        public SystemConfiguration Read() => new([new DisplayRefreshRate(Hertz, 240)], [], []);
+        public SystemConfiguration Read() => new() { Displays = [new DisplayRefreshRate(Hertz, 240)] };
     }
 }

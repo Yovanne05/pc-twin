@@ -1,0 +1,49 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 0.875rem;
+}
+
+.switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.stateLabel {
+  color: var(--text-muted);
+}
+
+.track {
+  width: 40px;
+  height: 24px;
+  padding: 4px;
+  border: 1px solid var(--border-input);
+  border-radius: 9999px;
+  transition: background 150ms ease-out;
+}
+
+.track::before {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--border-input);
+  transition: transform 150ms ease-out;
+  content: '';
+}
+
+.switch[aria-checked='true'] .track {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.switch[aria-checked='true'] .track::before {
+  background: var(--bg);
+  transform: translateX(16px);
+}

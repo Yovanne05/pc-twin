@@ -11,6 +11,7 @@ public sealed record SetSettingCommand(ServiceSetting Setting, bool IsEnabled)
     private static readonly Dictionary<string, ServiceSetting> _names = new(StringComparer.Ordinal)
     {
         ["history"] = ServiceSetting.History,
+        ["frame-rate"] = ServiceSetting.FrameRate,
     };
 
     public static SetSettingCommand? TryParse(IReadOnlyList<string> arguments) =>
