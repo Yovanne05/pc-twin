@@ -24,6 +24,7 @@
 }
 
 .toolbar h1 {
+  flex: none;
   font-size: 1.25rem;
   font-weight: 600;
 }
@@ -31,6 +32,7 @@
 .actions {
   display: flex;
   gap: 8px;
+  flex: none;
   margin-left: auto;
   pointer-events: auto;
 }

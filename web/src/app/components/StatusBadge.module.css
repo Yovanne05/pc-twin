@@ -1,6 +1,7 @@
 .badge {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 8px;
   padding: 4px 12px;
   border: 1px solid var(--border);
@@ -10,7 +11,14 @@
   font-size: 0.875rem;
 }
 
+.badge span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .badge::before {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 9999px;

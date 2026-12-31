@@ -8,6 +8,7 @@
   border-radius: var(--radius);
   background: var(--bg);
   font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .button:hover:enabled {

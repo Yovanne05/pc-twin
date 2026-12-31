@@ -12,7 +12,7 @@ const LABELS: Record<TwinStatus, string> = {
 export function StatusBadge({ status, isDemo }: { status: TwinStatus; isDemo: boolean }) {
   return (
     <p className={cx(styles.badge, styles[isDemo ? 'demo' : status])} role="status">
-      {isDemo ? 'Données de démonstration' : LABELS[status]}
+      <span>{isDemo ? 'Données de démonstration' : LABELS[status]}</span>
     </p>
   )
 }

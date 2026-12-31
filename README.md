@@ -51,6 +51,12 @@ pnpm --dir web check    # lint, types, tests, build
 
 Dans l'app : **Réglages**, puis **Historique des mesures**. Windows demande une autorisation, et le service enregistre ensuite dès l'allumage du PC. Les données restent dans `C:\ProgramData\PcTwin\history.db`.
 
+L'écran **Historique** montre ensuite les températures sur 1 heure, 1 jour ou 1 mois. Après 1 à 3 mois, l'app signale aussi un composant qui chauffe plus qu'avant à charge égale.
+
+## Être prévenu en cas de surchauffe
+
+L'app affiche une notification quand un composant reste trop chaud plus de 30 secondes. Elle doit rester ouverte, même réduite. En plein écran, Windows masque souvent les notifications : un son prévient quand même. Pour les voir par-dessus un jeu : Paramètres Windows, Système, Notifications, Ne pas déranger.
+
 ## Mettre à jour
 
 Quand une version plus récente est publiée, l'app installée affiche **Mettre à jour**. Windows demande une autorisation, puis PC Twin se ferme, se met à jour et se rouvre. Les réglages et l'historique sont gardés.
@@ -96,3 +102,4 @@ git switch dev; git pull; git fetch; git merge origin/main; git push
 - [ADR-0005 : historique, réglages et installateur](docs/adr/0005-historique-et-reglages.md)
 - [ADR-0006 : organisation du code](docs/adr/0006-organisation-du-code.md)
 - [ADR-0007 : mises à jour depuis l'app](docs/adr/0007-mises-a-jour.md)
+- [ADR-0008 : analyses de configuration et alertes](docs/adr/0008-analyses-et-alertes.md)
