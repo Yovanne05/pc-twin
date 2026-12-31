@@ -43,7 +43,7 @@ describe('useTwinState', () => {
       ['Processeur', '89 °C', 'WARNING'],
       ['Carte mère', '–', null],
     ])
-    expect(twin.current.findings[0]?.title).toBe('Processeur à 89 °C (seuil 85 °C)')
+    expect(twin.current.findings[0]?.title).toBe('Processeur à 89\u00a0°C (seuil 85\u00a0°C)')
   })
 
   it('clears the measures when the service stops, instead of showing stale values', () => {
